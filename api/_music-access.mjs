@@ -10,6 +10,7 @@ const entryVideo = "hlf.mp4";
 const tracks = new Set([entryVideo, "02-havingmyway.mp3", "03-lies.mp3", "04-sorryma.mp3"]);
 const hash = value => createHash("sha256").update(value).digest("hex");
 const lifetime = 30 * 24 * 60 * 60;
+const anonymousLifetime = 24 * 60 * 60;
 
 function renderGate(res, error = "", status = 200) {
   res.statusCode = status;
@@ -33,6 +34,13 @@ function renderGate(res, error = "", status = 200) {
 .music-entry__video[open] summary { margin-bottom: 12px; color: #ffcb43; background: transparent; padding-inline: 0 8px; }
 .music-entry__video video { display: block; width: min(100%, 300px); aspect-ratio: 9 / 16; margin-inline: auto; border-radius: 8px; background: #080808; }
 .music-entry__video p { margin-top: 10px; text-align: center; }
+.music-entry__form .music-entry__skip { margin: 0 0 8px; }
+.music-entry__form .music-entry__skip-button {
+  display: inline-flex; align-items: center; width: auto; min-height: 44px;
+  padding: 6px 4px; border: 0; background: transparent; color: inherit;
+  font-size: .875rem; font-weight: 500; text-decoration: underline; text-underline-offset: 3px;
+}
+.music-entry__skip-button:focus-visible { outline: 2px solid #ffcb43; outline-offset: 3px; }
 </style></head>
 <body class="music-page music-page--demos"><main class="music-shell music-entry">
 <a class="music-entry__home" href="/">ASHWOOD</a>
@@ -57,6 +65,9 @@ function renderGate(res, error = "", status = 200) {
 <label class="music-entry__optin"><input type="checkbox" name="updates" value="yes"> <span>Send me occasional t.kap release updates.</span></label>
 <button type="submit">Enter listening room <span aria-hidden="true">→</span></button></fieldset>
 <p role="status">${error}</p></form>
+<form class="music-entry__skip" method="post" action="/music">
+  <button class="music-entry__skip-button" type="submit" name="intent" value="listen-anonymously">no thanks, just listen</button>
+</form>
 <details class="listening-pet">
 <summary><span class="listening-pet__record" aria-hidden="true"><span class="listening-pet__face"></span></span><span class="listening-pet__label">A note from t.kap</span></summary>
 <p>Thanks for trusting me with your info. I’m really happy you’re here. I won’t sell your contact info or share it for anyone else’s marketing. Updates are optional, and if you choose them, you’ll only hear from me about t.kap music. No spam. — t.kap</p>
@@ -76,7 +87,7 @@ function renderGate(res, error = "", status = 200) {
 </body></html>`);
 }
 
-export async function musicAccess(req, res) {
+export async function musicAccess(req, res, { db = getSql, readBlob = get, subscribe = musicSubscription } = {}) {
   res.setHeader("Cache-Control", "private, no-store");
   const media = req.query?.list === "music-media";
   const track = req.query?.track;
@@ -101,17 +112,20 @@ export async function musicAccess(req, res) {
       }
       const body = typeof req.body === "object" && req.body
         ? req.body : Object.fromEntries(new URLSearchParams(String(req.body || "")));
-      const name = String(body.name || "").trim();
-      const contact = String(body.contact || "").trim();
+      const anonymous = body.intent === "listen-anonymously";
+      const name = anonymous ? "" : String(body.name || "").trim();
+      const contact = anonymous ? "" : String(body.contact || "").trim();
       const email = normalizeEmail(contact);
       const isEmail = validEmail(email) && email.length <= 254;
       const phone = contact.replace(/[ .()-]/g, "");
       const isPhone = /^\+?[0-9]{10,15}$/.test(phone);
-      if (!name || name.length > 80 || (!isEmail && !isPhone)) {
+      if (!anonymous && (!name || name.length > 80 || (!isEmail && !isPhone))) {
         return renderGate(res, "Enter your name and a valid email or phone number.", 400);
       }
+      const updatesRequested = !anonymous && body.updates === "yes";
+      const sessionLifetime = anonymous ? anonymousLifetime : lifetime;
       const token = randomBytes(32).toString("hex");
-      const sql = getSql();
+      const sql = db();
       await sql`CREATE TABLE IF NOT EXISTS music_guest_access (
         session_hash text PRIMARY KEY, name text NOT NULL, contact text NOT NULL,
         contact_type text NOT NULL, updates_requested_at timestamptz, expires_at timestamptz NOT NULL
@@ -119,18 +133,18 @@ export async function musicAccess(req, res) {
       await sql`DELETE FROM music_guest_access WHERE expires_at <= NOW()`;
       await sql`INSERT INTO music_guest_access
         (session_hash, name, contact, contact_type, updates_requested_at, expires_at)
-        VALUES (${hash(token)}, ${name}, ${isEmail ? email : phone}, ${isEmail ? "email" : "phone"},
-          ${body.updates === "yes" ? new Date().toISOString() : null},
-          NOW() + ${lifetime} * INTERVAL '1 second')`;
-      res.setHeader("Set-Cookie", `ashwood_music=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${lifetime}`);
-      if (isEmail && body.updates === "yes") {
-        return musicSubscription({ ...req, query: {}, body: { email, first_name: name } }, res);
+        VALUES (${hash(token)}, ${name}, ${isEmail ? email : phone}, ${anonymous ? "anonymous" : isEmail ? "email" : "phone"},
+          ${updatesRequested ? new Date().toISOString() : null},
+          NOW() + ${sessionLifetime} * INTERVAL '1 second')`;
+      res.setHeader("Set-Cookie", `ashwood_music=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${sessionLifetime}`);
+      if (isEmail && updatesRequested) {
+        return subscribe({ ...req, query: {}, body: { email, first_name: name } }, res);
       }
       res.statusCode = 303;
       res.setHeader("Location", "/music");
       return res.end();
     }
-    if (!isEntryVideo && (!session || !(await getSql()`SELECT 1 FROM music_guest_access
+    if (!isEntryVideo && (!session || !(await db()`SELECT 1 FROM music_guest_access
       WHERE session_hash = ${hash(session)} AND expires_at > NOW()`).length)) {
       if (!media) return renderGate(res);
       res.statusCode = 403;
@@ -151,7 +165,7 @@ export async function musicAccess(req, res) {
     }
     const range = req.headers.range;
     const filename = track === entryVideo ? "hlf-credits.mp4" : track;
-    const asset = await get(`music/${filename}`, {
+    const asset = await readBlob(`music/${filename}`, {
       access: "private",
       storeId,
       headers: range ? { Range: range } : undefined
