@@ -1,20 +1,45 @@
 import { createHash, randomBytes } from "node:crypto";
 import { getSql, normalizeEmail, sendAgentMail, validEmail } from "./_dispatch.mjs";
 
-const endpoint = "https://ashwood-info.vercel.app/api/dispatch-subscribe?list=music";
+const productionOrigin = "https://ashwood-info.vercel.app";
+const notices = new Map([
+  ["pending", "Check your email for a confirmation link."],
+  ["confirmed", "You’re on the list for new t.kap releases."],
+  ["unsubscribed", "You’re unsubscribed from t.kap release updates."],
+  ["invalid", "Enter a valid email address and try again."],
+  ["expired", "That link is invalid or expired. Sign up again for a fresh link."],
+  ["error", "Email signup is unavailable right now. You can still listen."],
+]);
+
+export function musicReleaseNotice(status) {
+  return notices.get(status) || "";
+}
+
+function releaseEndpoint() {
+  const preview = process.env.VERCEL_ENV === "preview";
+  const host = process.env.VERCEL_URL?.trim();
+  if (preview && !/^[a-z0-9-]+\.vercel\.app$/i.test(host || "")) {
+    throw new Error("Missing or invalid preview deployment host");
+  }
+  return new URL("/api/dispatch-subscribe?list=music", preview ? `https://${host}` : productionOrigin);
+}
 const tokenPattern = /^[a-f0-9]{64}$/;
 const digest = token => createHash("sha256").update(token).digest("hex");
 
 function redirect(res, status) {
   res.statusCode = 303;
-  res.setHeader("Location", `/music/?releases=${status}#music-signup-title`);
+  res.setHeader("Location", `/music?releases=${status}#music-signup-title`);
   res.end();
 }
 
-export async function musicSubscription(req, res) {
+export async function musicSubscription(req, res, { db = getSql, deliver = sendAgentMail } = {}) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Referrer-Policy", "no-referrer");
   const action = req.query?.action;
+  if (!["GET", "POST"].includes(req.method)) {
+    res.setHeader("Allow", "GET, POST");
+    return res.writeHead(405).end();
+  }
   try {
     if (req.method === "GET") {
       const token = String(req.query?.token || "");
@@ -31,7 +56,7 @@ export async function musicSubscription(req, res) {
     if (action === "confirm" || action === "unsubscribe") {
       const token = String(body.token || "");
       if (!tokenPattern.test(token)) return redirect(res, "expired");
-      const sql = getSql();
+      const sql = db();
       if (action === "unsubscribe") {
         const removed = await sql`DELETE FROM music_release_subscribers
           WHERE token_hash = ${digest(token)} RETURNING email`;
@@ -49,8 +74,9 @@ export async function musicSubscription(req, res) {
     const name = String(body.first_name || "").trim();
     if (!validEmail(email) || email.length > 320 || name.length > 80) return redirect(res, "invalid");
     if (!process.env.AGENTMAIL_API_KEY?.trim()) return redirect(res, "error");
+    const endpoint = releaseEndpoint();
 
-    const sql = getSql();
+    const sql = db();
     await sql`CREATE TABLE IF NOT EXISTS music_release_subscribers (
       email text PRIMARY KEY, first_name text, token_hash text NOT NULL UNIQUE,
       requested_at timestamptz NOT NULL DEFAULT NOW(), confirmed_at timestamptz
@@ -66,7 +92,7 @@ export async function musicSubscription(req, res) {
       RETURNING email`;
     if (pending.length) {
       try {
-        await sendAgentMail({
+        await deliver({
           inbox: "ashwood.info@agentmail.to",
           to: email,
           subject: "Confirm your t.kap release updates",
