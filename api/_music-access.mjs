@@ -3,7 +3,8 @@ import { readFile } from "node:fs/promises";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { get } from "@vercel/blob";
-import { getSql, normalizeEmail, validEmail } from "./_dispatch.mjs";
+import { normalizeEmail, validEmail } from "./_dispatch.mjs";
+import { getMusicSql } from "./_music-preview.mjs";
 import { musicSubscription, musicReleaseNotice } from "./_music-subscription.mjs";
 
 const entryVideo = "hlf.mp4";
@@ -100,7 +101,7 @@ function renderGate(res, error = "", status = 200) {
 </body></html>`);
 }
 
-export async function musicAccess(req, res, { db = getSql, readBlob = get, subscribe = musicSubscription } = {}) {
+export async function musicAccess(req, res, { db = getMusicSql, readBlob = get, subscribe = musicSubscription } = {}) {
   res.setHeader("Cache-Control", "private, no-store");
   const media = req.query?.list === "music-media";
   const track = req.query?.track;

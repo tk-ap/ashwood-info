@@ -1,5 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
-import { getSql, normalizeEmail, sendAgentMail, validEmail } from "./_dispatch.mjs";
+import { normalizeEmail, sendAgentMail, validEmail } from "./_dispatch.mjs";
+
+import { getMusicSql, musicDeliveryFor } from "./_music-preview.mjs";
 
 const productionOrigin = "https://ashwood-info.vercel.app";
 const notices = new Map([
@@ -32,7 +34,7 @@ function redirect(res, status) {
   res.end();
 }
 
-export async function musicSubscription(req, res, { db = getSql, deliver = sendAgentMail } = {}) {
+export async function musicSubscription(req, res, { db = getMusicSql, deliver = sendAgentMail } = {}) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Referrer-Policy", "no-referrer");
   const action = req.query?.action;
@@ -73,7 +75,8 @@ export async function musicSubscription(req, res, { db = getSql, deliver = sendA
     const email = normalizeEmail(body.email);
     const name = String(body.first_name || "").trim();
     if (!validEmail(email) || email.length > 320 || name.length > 80) return redirect(res, "invalid");
-    if (!process.env.AGENTMAIL_API_KEY?.trim()) return redirect(res, "error");
+    const delivery = musicDeliveryFor(email);
+    if (!delivery) return redirect(res, "error");
     const endpoint = releaseEndpoint();
 
     const sql = db();
@@ -93,7 +96,7 @@ export async function musicSubscription(req, res, { db = getSql, deliver = sendA
     if (pending.length) {
       try {
         await deliver({
-          inbox: "ashwood.info@agentmail.to",
+          ...delivery,
           to: email,
           subject: "Confirm your t.kap release updates",
           text: `Confirm that you want new tracks and lyric videos from t.kap:\n${endpoint}&action=confirm&token=${token}\n\nCancel this signup or unsubscribe whenever you want:\n${endpoint}&action=unsubscribe&token=${token}`

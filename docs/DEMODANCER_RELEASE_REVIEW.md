@@ -7,9 +7,13 @@ navigation change are not included. Production remains on its existing build.
 
 - Use a protected review build, not a public link or a production deployment.
 - Give this build a dedicated non-production database and a test AgentMail
-  sender credential. Do not copy live subscriber data. Email only the owner's
-  chosen test inbox and verify that confirmation links remain on the same
-  review host. The preview host is taken from the platform's VERCEL_URL.
+  sender credential. Use preview-only settings:
+  `ASHWOOD_MUSIC_PREVIEW_DATABASE_URL`, `ASHWOOD_MUSIC_PREVIEW_MAIL_KEY`,
+  `ASHWOOD_MUSIC_PREVIEW_INBOX`, and `ASHWOOD_MUSIC_PREVIEW_RECIPIENT`.
+  Preview will not inherit the normal music database or mail settings.
+  Do not copy live subscriber data. Use an inbox-scoped key for the separate
+  sender and allow only the owner's chosen test address. Check that links stay
+  on the protected review host (taken from the platform's VERCEL_URL).
 - Verify that the preview runtime can read the private music store paths:
   `music/hlf-credits.mp4`, `music/02-havingmyway.mp3`, `music/03-lies.mp3`,
   and `music/04-sorryma.mp3`. Do not make the store public.

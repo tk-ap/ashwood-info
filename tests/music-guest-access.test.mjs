@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { musicAccess } from "../api/_music-access.mjs";
 import { musicSubscription } from "../api/_music-subscription.mjs";
+import { getMusicSql, musicDeliveryFor } from "../api/_music-preview.mjs";
 import { readFile } from "node:fs/promises";
 
 test("demoDanceR offers anonymous listening without collecting contact details", async (t) => {
@@ -11,11 +12,18 @@ test("demoDanceR offers anonymous listening without collecting contact details",
   const settings = {
     ASHWOOD_MUSIC_STORE_ID: "test-fixture",
     AGENTMAIL_API_KEY: "fixture-do-not-send",
+    ASHWOOD_DATABASE_URL: "postgresql://fixture:fixture@example.com/production",
+    ASHWOOD_MUSIC_PREVIEW_DATABASE_URL: "",
+    ASHWOOD_MUSIC_PREVIEW_MAIL_KEY: "preview-fixture-do-not-send",
+    ASHWOOD_MUSIC_PREVIEW_INBOX: "test-sender@agentmail.to",
+    ASHWOOD_MUSIC_PREVIEW_RECIPIENT: "guest@example.com",
     VERCEL_ENV: "preview",
     VERCEL_URL: "music-release-test.vercel.app",
   };
   const oldSettings = Object.fromEntries(Object.keys(settings).map(key => [key, process.env[key]]));
   Object.assign(process.env, settings);
+  assert.throws(() => getMusicSql(), /Isolated music preview database is not configured/);
+  assert.equal(musicDeliveryFor("different@example.com"), null);
   const db = () => (strings, ...values) => pg.query(
     strings.reduce((sql, part, i) => sql + (i ? `$${i}` : "") + part, ""),
     values,
@@ -110,11 +118,16 @@ test("demoDanceR offers anonymous listening without collecting contact details",
   assert.equal((await submit({ name: "No opt-in", contact: "no-opt-in@example.com" })).status, 303);
   assert.deepEqual(deliveries, []);
 
+  const rejected = await submit({ name: "Different", contact: "different@example.com", updates: "yes" });
+  assert.match(rejected.headers.get("Location"), /releases=error/);
+  assert.deepEqual(deliveries, []);
   const signed = await submit({ name: "Listener", contact: "guest@example.com", updates: "yes" });
   assert.equal(signed.status, 303);
   assert.match(signed.headers.get("Location"), /releases=pending/);
   assert.equal(deliveries.length, 1);
   assert.equal(deliveries[0].to, "guest@example.com");
+  assert.equal(deliveries[0].inbox, "test-sender@agentmail.to");
+  assert.equal(deliveries[0].apiKey, "preview-fixture-do-not-send");
   const urls = deliveries[0].text.match(/https:\/\/[^\s]+/g).map(value => new URL(value));
   assert.equal(urls.length, 2);
   for (const url of urls) assert.equal(url.origin, "https://music-release-test.vercel.app");
