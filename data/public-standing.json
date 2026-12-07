@@ -1,14 +1,30 @@
 {
-  "generated_at": "2026-11-30T22:06:43.666Z",
+  "generated_at": "2026-12-07T22:36:23.388Z",
   "source": "apify",
   "instagram": {
     "account": "picturesoftk",
-    "total_posts": 90,
-    "latest_post_at": "2026-11-12T23:50:30.000Z",
+    "total_posts": 91,
+    "latest_post_at": "2026-12-06T18:34:40.000Z",
     "posts_30d": 3,
     "avg_likes": 167,
     "avg_comments": 7,
     "recent_posts": [
+      {
+        "at": "2026-12-06T18:34:40.000Z",
+        "caption": "dear god, make self expression my profession 🙏🏽",
+        "likes": null,
+        "comments": 3,
+        "type": "Sidecar",
+        "url": "https://www.instagram.com/p/DgngnOXkwhQ/"
+      },
+      {
+        "at": "2026-12-06T04:31:38.000Z",
+        "caption": "guess I had a lil sumn to say #blackartist #blackpoets #nonbinaryartist #fyp #exp",
+        "likes": null,
+        "comments": 1,
+        "type": "Sidecar",
+        "url": "https://www.instagram.com/p/DgmAIrpmzVa/"
+      },
       {
         "at": "2026-11-12T23:50:30.000Z",
         "caption": "might fafo just who I’m meant to be 😅🤞🏾",
@@ -16,58 +32,42 @@
         "comments": 6,
         "type": "Sidecar",
         "url": "https://www.instagram.com/p/DfqRrexGd86/"
-      },
-      {
-        "at": "2026-11-05T06:26:20.000Z",
-        "caption": "tales from my twenties I guess. still can’t believe I been alive this long.",
-        "likes": null,
-        "comments": 1,
-        "type": "Sidecar",
-        "url": "https://www.instagram.com/p/DfWYnq-G0Dj/"
-      },
-      {
-        "at": "2026-11-04T21:07:15.000Z",
-        "caption": "stripe me downnnnn 👔🤭",
-        "likes": null,
-        "comments": 0,
-        "type": "Sidecar",
-        "url": "https://www.instagram.com/p/DfVYo0skpj6/"
       }
     ]
   },
   "tiktok": {
     "account": "tiktokoftk",
-    "followers": 92,
-    "following": 90,
+    "followers": 106,
+    "following": 95,
     "verified": false,
-    "total_videos": 84,
-    "latest_video_at": "2026-11-30T19:44:04.000Z",
-    "videos_30d": 42,
-    "avg_plays": 234,
+    "total_videos": 99,
+    "latest_video_at": "2026-12-07T16:55:39.000Z",
+    "videos_30d": 41,
+    "avg_plays": 239,
     "avg_likes": 16,
     "avg_comments": 1,
     "recent_videos": [
       {
-        "at": "2026-11-30T19:44:04.000Z",
-        "caption": "#wlw",
-        "plays": 2,
+        "at": "2026-12-07T16:55:39.000Z",
+        "caption": "Replying to @syd hanging from the ceiling might be the best answer yet 🤔🤔 #blackartistsoftiktok #blackart #poetrylover #poet #arttok ",
+        "plays": 179,
+        "likes": 5,
+        "comments": 0,
+        "shares": 0
+      },
+      {
+        "at": "2026-12-07T16:53:11.000Z",
+        "caption": "bAndLab demoS. \nthink autoTune n (free) YouTube beats\nHigh Level heart/Dome exploration.\n10 minutes tops. \ndemoDanceR on #SoundCloud \nhttps:",
+        "plays": 97,
         "likes": 0,
         "comments": 0,
         "shares": 0
       },
       {
-        "at": "2026-11-30T19:39:36.000Z",
-        "caption": "a Quickie this weekend #wlw #artistsoftiktok ",
-        "plays": 168,
-        "likes": 9,
-        "comments": 0,
-        "shares": 0
-      },
-      {
-        "at": "2026-11-27T23:33:52.000Z",
-        "caption": "Randomly decided to fire up my deck today #djsoftiktok #wlw #dancehall",
-        "plays": 179,
-        "likes": 5,
+        "at": "2026-12-07T16:50:28.000Z",
+        "caption": "bAndLab demoS. \nthink autoTune n (free) YouTube beats\nHigh Level heart/Dome exploration.\n10 minutes tops. \ndemoDanceR on #SoundCloud \nhttps:",
+        "plays": 63,
+        "likes": 0,
         "comments": 0,
         "shares": 0
       }
