@@ -1,0 +1,13 @@
+#world #process-screen{position:absolute;top:-226px;left:-74px;width:148px;margin:0;
+  transform:translate3d(-919px,0,-365px) rotateY(90deg);
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;text-align:center}
+.process-housing{position:relative;height:118px;padding:5px 8px;box-sizing:border-box;
+  border:2px solid #1f1b16;border-radius:5px;background:#151310;box-shadow:3px 4px 7px #30282074}
+#process-loop{display:block;width:100%;height:100%;background:#0d0c0b;pointer-events:none;object-fit:contain}
+#process-screen figcaption{display:inline-block;margin-top:4px;padding:2px 7px;background:#ded5bd;
+  color:#2d281f;font:650 10px/1.25 system-ui,sans-serif;letter-spacing:.035em}
+#world #process-toggle{position:absolute;inset:0;display:grid;place-items:end end;padding:4px;
+  color:#fff4d9;background:transparent;border:0;border-radius:3px;touch-action:manipulation}
+#process-toggle span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;
+  background:#29241fdb;outline:1px solid #e8dbba83;font:700 11px/1 system-ui,sans-serif}
+#process-toggle:focus-visible{outline:2px solid #f2daa4;outline-offset:2px}

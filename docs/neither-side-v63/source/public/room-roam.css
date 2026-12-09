@@ -1,0 +1,6 @@
+.room-roam-viewport{touch-action:none;cursor:grab;user-select:none}
+.room-roam-viewport:active{cursor:grabbing}
+.room-roam-stick{position:absolute;z-index:2;left:16px;bottom:16px;width:94px;height:94px;display:grid;place-items:center;
+ border:1px solid #fff0cc70;border-radius:50%;background:#28231c88;touch-action:none;user-select:none}
+.room-roam-stick span{height:38px;width:38px;pointer-events:none;border:1px solid #fff0ccaa;border-radius:50%;
+ background:#f8dec491;transform:translate3d(var(--jx,0px),var(--jy,0px),0)}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Five works, one glass cabinet. An interactive ASHWOOD gallery.">
+<title>Neither Side · ASHWOOD vending machine</title>
+<link rel="stylesheet" href="machine.css?v=inquiries">
+<script defer src="works.js?v=inquiries"></script>
+<script defer src="interaction-metrics.js?v=hosted1"></script>
+<script defer src="machine.js?v=inquiries"></script>
+</head>
+<body>
+<header class="masthead">
+  <a href="index.html" class="brand">ASHWOOD</a>
+  <a href="index.html" class="walk-link">gallery walkthrough</a>
+</header>
+<main>
+  <div class="marquee"><h1>Neither Side</h1><p>Two realities, one object, and neither side front nor back.</p></div>
+  <section class="cabinet" aria-label="Vending machine">
+    <div class="cabinet-interior">
+      <div class="window" id="window">
+        <button type="button" id="artwork-preview" class="artwork-preview" aria-label="view artwork close up"><img id="featured" src="art/red.webp" alt="the last free commodity"></button>
+        <button type="button" class="perspective" id="perspective">change your perspective</button>
+      </div>
+      <div class="tray" id="tray" aria-label="Artwork slots"></div>
+    </div>
+    <aside class="console" aria-label="Selected artwork and controls">
+      <div class="display">
+        <p class="classification" id="medium"></p><p class="print-note">Prints may be available on request.</p>
+        <h2 id="art-title"></h2>
+        <p id="other-title" class="other-title"></p>
+      </div>
+      <div class="controls">
+        <button id="request" type="button">ask about this piece</button>
+        <button id="offer" type="button">make an offer</button>
+        <button id="like" type="button" aria-pressed="false">♡ like</button>
+        <button id="statement" type="button">artist statement</button>
+      </div>
+    </aside>
+  </section>
+</main>
+<dialog aria-labelledby="dialog-title" id="dialog">
+  <div class="dialog-head"><h2 id="dialog-title"></h2><button id="close" type="button">close</button></div>
+  <div id="dialog-body"></div>
+</dialog>
+</body>
+</html>

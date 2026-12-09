@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="description" content="A silent collage of real footage from TK Ashwood’s physical art practice, shown inside a separate digital exhibition.">
+<title>Viewing Room · Neither Side</title>
+<link rel="stylesheet" href="room-roam.css">
+<script src="room-roam.js" defer></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#161310;color:#f4e9d9;font:14px/1.4 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px clamp(15px,5vw,62px);border-bottom:1px solid #6d554441;background:#161310}
+.room-exit{display:inline-flex;align-items:center;min-height:44px;padding:5px 12px;border:1px solid #917455;border-radius:2px;text-decoration:none;color:#f4e9d9;background:#241a17;font-weight:600;white-space:nowrap}
+.room-exit:hover,.room-exit:focus-visible{background:#51372b;color:#fff}
+.room-exit{font:inherit;font-weight:600;cursor:pointer}
+[hidden]{display:none!important}
+@media(max-width:520px){header .edit{display:none}}
+.brand{font-weight:700;letter-spacing:.2em}.edit{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#d0b69c}
+.stage{position:relative;height:clamp(435px,72svh,780px);overflow:hidden;background:#211911;isolation:isolate}
+.space{position:absolute;inset:0;perspective-origin:50% 47%;overflow:hidden}
+.world{position:absolute;left:50%;top:47%;width:0;height:0;transform-style:preserve-3d;transform-origin:0 0}
+.piece{position:absolute;display:block;transform-style:preserve-3d}
+.wall{left:-390px;top:-304px;width:780px;height:304px;transform:translateZ(-338px);background:radial-gradient(ellipse at 50% 47%,#5a403a,#3b2728 64%,#23191c);box-shadow:inset 0 -12px #100c0d}
+.side{left:-370px;top:-304px;width:740px;height:304px;background:repeating-linear-gradient(90deg,#160e12,#261518 10px,#422328 16px,#2e191e 24px,#170f15 31px)}
+.side::after{content:"";position:absolute;inset:0;background:linear-gradient(#140d1180,#110a1138 44%,#140c10a1);pointer-events:none}
+.left{transform:translateX(-390px) rotateY(90deg)}.right{transform:translateX(390px) rotateY(-90deg)}
+.floor,.ceiling{left:-390px;top:-370px;width:780px;height:740px;transform:rotateX(90deg)}
+.floor{background:radial-gradient(ellipse at 49% 19%,#62402e70,transparent 59%),repeating-linear-gradient(90deg,#291c1a 0 19px,#301f1a 20px 36px,#1e1614 37px 39px)}
+.ceiling{transform:translateY(-304px) rotateX(-90deg);background:#1c1514}
+.rug{left:-217px;top:-170px;width:434px;height:340px;transform:translate3d(0,-1px,-60px) rotateX(90deg);background:repeating-linear-gradient(0deg,#291a1d,#392329 2px,#342026 4px);border:6px double #523736}
+.projection{left:-128px;top:-270px;width:256px;height:224px;transform:translateZ(-333px);display:grid;grid-template-rows:1fr 22px;background:#1a1112;border:2px solid #8f7157;box-shadow:0 0 45px #e4a35715,0 7px 15px #100b0c;padding:8px}
+.screen-target{min-height:0;background:#100b0c}
+.film-plane{display:none;position:absolute;z-index:1;pointer-events:none;background:#100b0c}
+.film-plane img,.screen-target img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.screen-target img{-webkit-user-drag:none;min-height:0}
+#view-stick{bottom:132px}
+@media(min-width:620px){#view-stick{bottom:85px}}
+.stage.is-enlarged .film-plane{display:block;inset:10px 10px 120px;width:auto;height:auto;background:#100b0cf5}
+.projection span{align-self:end;text-align:center;color:#f0cfaf;letter-spacing:.13em;text-transform:uppercase;font-size:10px}
+.lamp{width:11px;height:53px;top:-206px;transform:translateZ(-330px);border-radius:7px;background:linear-gradient(#583522 6%,#ffc386 14%,#ffe1ad 48%,#ffc386 86%,#563423 95%);box-shadow:0 0 24px 8px #ffc38658,0 0 54px 17px #ffc38620}
+.lamp.a{left:-231px}.lamp.b{left:220px}
+.bench{left:-137px;top:0;width:274px;height:0;transform:translateZ(15px)}
+.bench .seat{left:0;top:-36px;width:274px;height:72px;background:repeating-linear-gradient(1deg,#886448 0 13px,#7c5436 14px 25px,#9a6f4b 26px 33px);transform:translateY(-42px) rotateX(90deg);border:2px solid #a97d55;box-shadow:0 3px 7px #1b1212}
+.bench .front,.bench .rear{left:0;top:-42px;width:274px;height:12px;background:#704a35;transform:translateZ(36px);border-top:2px solid #a57a55}
+.bench .rear{transform:translateZ(-36px) rotateY(180deg)}
+.bench .leg{left:14px;top:-31px;width:14px;height:31px;background:#382619;transform:translateZ(27px)}
+.bench .leg.l2{left:247px}.bench .leg.l3{transform:translateZ(-27px)}.bench .leg.l4{left:247px;transform:translateZ(-27px)}
+.bench button{position:absolute;left:12px;top:-80px;width:250px;height:80px;transform:translateZ(39px);border:0;background:transparent;color:transparent;cursor:pointer}
+.bench button:focus-visible{outline:2px solid #ffe4b5}
+.controls{position:absolute;z-index:2;flex-wrap:wrap;left:0;bottom:0;right:0;display:flex;gap:8px;justify-content:center;padding:14px 12px 18px;background:linear-gradient(transparent,#100d0bc9)}
+.controls button{border:1px solid #917455;background:#241a17;color:#f4e9d9;padding:9px 14px;min-height:42px;border-radius:2px;cursor:pointer;font:inherit}
+.controls button:hover,.controls button:focus-visible{background:#51372b}
+.controls button:disabled{opacity:.72;cursor:wait}
+.media-status{min-height:1.25em;color:#dac0aa;margin:0;font-size:13px}
+.media-status a{color:#ffdfb4}
+footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,350px);align-items:end;gap:20px;padding:18px clamp(16px,5vw,64px) 25px;border-top:1px solid #6d554441}
+h1{font:400 clamp(30px,5vw,52px)/1 Georgia,serif;letter-spacing:-.035em;margin:3px 0 0}.note{color:#d4baa6;margin:0;font-size:13px}
+@media(max-width:520px){.stage{height:62svh;min-height:420px}footer{grid-template-columns:1fr;gap:7px;padding-top:14px}}
+</style>
+<header><div class="brand">ASHWOOD</div><span class="edit">Neither Side / viewing room</span><a id="room-exit" class="room-exit" href="/index.html#viewing-room-return">Exit to gallery</a></header>
+<main>
+<div class="stage" aria-label="Three-dimensional viewing room">
+ <div class="space room-roam-viewport" id="space"><div class="world" id="world">
+  <div class="piece floor"></div><div class="piece ceiling"></div><div class="piece wall"></div><div class="piece side left"></div><div class="piece side right"></div>
+  <div class="piece rug"></div><div class="piece lamp a"></div><div class="piece lamp b"></div>
+  <div class="piece projection">
+   <div class="screen-target" id="screen-target"><img id="film" src="viewing-footage/love-thy-self-observation.webp" alt="TK Ashwood working on LOVE THY SELF at an easel" draggable="false"></div>
+   <span>From the studio</span>
+  </div>
+  <div class="piece bench">
+   <div class="piece seat"></div><div class="piece front"></div><div class="piece rear"></div>
+   <div class="piece leg"></div><div class="piece leg l2"></div><div class="piece leg l3"></div><div class="piece leg l4"></div>
+   <button id="bench" type="button" aria-label="Sit on the bench">Sit on the bench</button>
+  </div>
+ </div></div>
+ <div class="film-plane" id="film-plane"></div>
+ <div id="view-stick" class="room-roam-stick" role="group" aria-label="Move with the thumbstick or the W A S D keys"><span></span></div>
+ <div class="controls"><button type="button" id="chair">Sit on the bench</button><button type="button" id="play">Pause loop</button><button type="button" id="larger" aria-pressed="false">Watch larger</button></div>
+</div>
+<footer><div><span class="edit">Neither Side</span><h1>Viewing room</h1></div><div><p class="note">The works are physical. Neither Side is a separate digital artwork, built to share them when seeing them in person isn’t an option.</p><p id="media-status" class="media-status" role="status" hidden><a id="direct-clip" href="viewing-footage/love-thy-self-observation.webp">Open the current clip directly</a></p></div></footer>
+</main>
+<script>
+const q=id=>document.getElementById(id);
+
+const space=q('space'),world=q('world'),film=q('film'),chair=q('chair'),bench=q('bench'),play=q('play');
+const plane=q('film-plane'),target=q('screen-target'),stage=space.parentElement,larger=q('larger'),status=q('media-status');
+const playlist=[
+ {src:'viewing-footage/love-thy-self-observation.webp',poster:'viewing-footage/love-thy-self-still.webp',duration:10186,alt:'TK Ashwood working on LOVE THY SELF at an easel'},
+ {src:'viewing-footage/sketchbook-displayed-faces-observation.webp',poster:'viewing-footage/sketchbook-displayed-faces-still.webp',duration:2216,alt:'Footage of the physical pages Is It Really Suicide and Last Chance'},
+ {src:'viewing-footage/trust-canvas-earlier-observation.webp',poster:'viewing-footage/trust-canvas-earlier-still.webp',duration:5789,alt:'Two studio views of the untitled Trust Not Lust canvas at an earlier stage'},
+ {src:'viewing-footage/green-red-portrait-observation.webp',poster:'viewing-footage/green-red-portrait-still.webp',duration:2096,alt:'A hand holding the green-and-red mixed-media paper portrait on a studio table'},
+ {src:'viewing-footage/create-consume-workspace-observation.webp',poster:'viewing-footage/create-consume-workspace-still.webp',duration:3733,group:'create-consume',alt:'CREATE > CONSUME: a studio workspace'},
+ {src:'viewing-footage/create-consume-materials-observation.webp',poster:'viewing-footage/create-consume-materials-still.webp',duration:6466,group:'create-consume',alt:'CREATE > CONSUME: a hand sorting studio materials'}
+];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let f, seated=false, animation=0, pose={x:0,z:290,y:-151,yaw:0,pitch:0};
+function draw(){
+ world.style.transform=`translateZ(${f}px) rotateX(${pose.pitch}rad) rotateY(${pose.yaw}rad) translate3d(${-pose.x}px,${-pose.y}px,${-pose.z}px)`;
+}
+function resize(){f=Math.min(space.clientWidth*.9,space.clientHeight*1.02);space.style.perspective=f+'px';draw();}
+function sit(next){
+ seated=next; chair.textContent=next?'Stand up':'Sit on the bench'; bench.tabIndex=next?-1:0;
+ cancelAnimationFrame(animation);
+ const start=performance.now(),from={...pose},to=next?{x:0,z:12,y:-103,yaw:0,pitch:0}:{...pose,z:pose.z-65,y:-151,pitch:0};
+ function step(now){
+  const t=reduced.matches?1:Math.min(1,(now-start)/800),e=t*t*(3-2*t);
+  pose=Object.fromEntries(Object.keys(from).map(k=>[k,from[k]+(to[k]-from[k])*e]));draw();
+  if(t<1) animation=requestAnimationFrame(step);else animation=0;
+ }
+ animation=requestAnimationFrame(step);
+}
+chair.addEventListener('click',()=>sit(!seated));
+bench.addEventListener('click',()=>{if(!seated){sit(true);chair.focus({preventScroll:true});}});
+larger.addEventListener('click',()=>{
+ const zoom=stage.classList.toggle('is-enlarged');
+ larger.setAttribute('aria-pressed',String(zoom));
+ larger.textContent=zoom?'Back to the room':'Watch larger';
+ (zoom?plane:target).append(film);
+});
+// Play each approved clip once per cycle, in a new order, without a boundary repeat.
+function shuffleCycle(length,previous=-1,random=Math.random){
+ const indexes=Array.from({length},(_,i)=>i);
+ for(let i=length-1;i>0;i--){
+  const j=Math.floor(random()*(i+1));
+  [indexes[i],indexes[j]]=[indexes[j],indexes[i]];
+ }
+ if(length>1 && indexes[0]===previous){
+  const other=1+Math.floor(random()*(length-1));
+  [indexes[0],indexes[other]]=[indexes[other],indexes[0]];
+ }
+ return indexes;
+}
+// Keep excerpts from the same montage apart, even across a cycle boundary.
+function viewingCycle(entries,previous=-1,random=Math.random){
+ const order=shuffleCycle(entries.length,previous,random);
+ const regular=order.filter(i=>entries[i].group!=='create-consume');
+ const montage=order.filter(i=>entries[i].group==='create-consume');
+ if(!montage.length)return order;
+ const slots=Array.from({length:regular.length+1},(_,i)=>i)
+   .filter(i=>i!==0 || entries[previous]?.group!=='create-consume');
+ if(montage.length>slots.length)return order;
+ const inserts=new Map();
+ for(const i of montage){
+  const j=Math.floor(random()*slots.length);
+  inserts.set(slots.splice(j,1)[0],i);
+ }
+ const result=[];
+ for(let i=0;i<=regular.length;i++){
+  if(inserts.has(i))result.push(inserts.get(i));
+  if(i<regular.length)result.push(regular[i]);
+ }
+ if(result[0]===previous){
+  const other=result.findIndex((i,pos)=>pos>0 && entries[i].group!=='create-consume');
+  if(other>0)[result[0],result[other]]=[result[other],result[0]];
+ }
+ return result;
+}
+let queue=viewingCycle(playlist),clipIndex=queue.shift(),paused=false,clipTimer=0;
+function planNext(){
+ clearTimeout(clipTimer);
+ if(!paused && playlist.length>1)clipTimer=setTimeout(()=>{
+  if(!queue.length)queue=viewingCycle(playlist,clipIndex);
+  clipIndex=queue.shift();showClip();
+ },playlist[clipIndex].duration);
+}
+function showClip(){
+ const clip=playlist[clipIndex];
+ film.alt=clip.alt;
+ q('direct-clip').href=clip.src;
+ film.src=paused?clip.poster:clip.src;
+}
+film.addEventListener('load',()=>{status.hidden=true;planNext();});
+film.addEventListener('error',()=>{clearTimeout(clipTimer);status.hidden=false;});
+play.addEventListener('click',()=>{
+ paused=!paused;
+ clearTimeout(clipTimer);
+ play.textContent=paused?'Play loop':'Pause loop';
+ showClip();
+});
+if(clipIndex!==0)showClip();else if(film.complete&&film.naturalWidth)planNext();
+addEventListener('resize',resize);resize();
+addEventListener('DOMContentLoaded',()=>installRoomRoam({
+ viewport:space,stick:q('view-stick'),enabled:()=>!stage.classList.contains('is-enlarged'),
+ move(a,b,dt){
+  cancelAnimationFrame(animation);animation=0;
+  if(seated){seated=false;chair.textContent='Sit on the bench';bench.tabIndex=0;pose={...pose,y:-151,z:-53};}
+  const dx=(a*Math.cos(pose.yaw)-b*Math.sin(pose.yaw))*164*dt;
+  const dz=(a*Math.sin(pose.yaw)+b*Math.cos(pose.yaw))*164*dt;
+  const open=(x,z)=>Math.abs(x)<365&&z>-305&&z<365&&!(Math.abs(x)<151&&z>-39&&z<67);
+  if(open(pose.x+dx,pose.z))pose.x+=dx;
+  if(open(pose.x,pose.z+dz))pose.z+=dz;
+  draw();
+ },
+ look(yaw,pitch){cancelAnimationFrame(animation);animation=0;pose.yaw+=yaw;pose.pitch=Math.max(-.7,Math.min(.43,pose.pitch+pitch));draw();}
+}));
+</script>
+</html>

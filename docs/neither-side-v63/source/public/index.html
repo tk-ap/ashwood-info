@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Neither Side, an immersive ASHWOOD exhibition of two-sided originals and works on paper.">
+<title>Neither Side · ASHWOOD</title>
+<link rel="stylesheet" href="gallery.css?v=inquiries">
+<link rel="stylesheet" href="pov.css?v=approved-layout">
+<link rel="stylesheet" href="studio.css?v=annex2">
+<script defer src="works.js?v=inquiries"></script>
+<script defer src="interaction-metrics.js?v=hosted1"></script>
+<script defer src="soundtrack.js?v=quiet-nook2"></script>
+<script defer src="gallery.js?v=wall-checklist2"></script>
+<script defer src="free-roam.js?v=viewing-door1"></script>
+<link rel="stylesheet" href="room-roam.css?v=1">
+<script defer src="room-roam.js?v=1"></script>
+<script defer src="studio.js?v=roam-all"></script>
+<link rel="stylesheet" href="exhibition-walls.css?v=paper2">
+<script defer src="exhibition-walls.js?v=paper2"></script>
+<link rel="stylesheet" href="process-screen.css?v=1">
+<script defer src="process-screen.js?v=1"></script>
+<link rel="stylesheet" href="viewing-door.css">
+<script defer src="viewing-door.js"></script>
+<header class="gallery-header">
+<a class="wordmark" href="./">ASHWOOD<span> / GALLERY</span></a>
+<button id="soundtrack-quick-pause" type="button" hidden>pause music</button>
+
+</header>
+<main id="exhibition-main">
+<section class="walk" aria-label="Gallery walkthrough">
+<div class="stage" id="stage">
+<div class="viewport" id="viewport"><div class="world" id="world">
+  <div class="plane concrete-floor"></div><div class="plane concrete-ceiling"></div>
+  <div class="entrance-architecture" id="entrance-architecture" aria-hidden="true">
+    <div class="plane facade facade-left"></div>
+    <div class="plane facade facade-right"></div>
+    <div class="plane facade facade-mid"></div>
+    <div class="plane facade facade-end"></div>
+    <div class="plane facade facade-header"></div>
+    <div class="plane jamb jamb-left"></div><div class="plane jamb jamb-right"></div>
+    <div class="plane doorway-glass glass-left"></div><div class="plane doorway-glass glass-right"></div>
+    <div class="plane doorway-head"></div>
+    <div class="plane sidewalk"></div>
+  </div>
+  <div class="plane end-wall far-wall wall-0"></div>
+  <div class="plane end-wall far-wall wall-1"></div>
+  <div class="plane end-wall far-wall wall-2"></div>
+  <div class="plane long-wall west-wall"></div><div class="plane long-wall east-wall"></div>
+  <div class="plane light-track light-near"></div><div class="plane light-track light-far"></div>
+  <div id="exhibits"></div>
+  <div id="sketch-tables"></div>
+  <div class="listening-nook">
+    <div class="nook-furniture" aria-hidden="true">
+      <div class="nook-shadow"></div>
+      <div class="nook-table">
+        <div class="nook-tabletop"></div><div class="nook-table-apron"></div>
+        <i class="nook-leg left front"></i><i class="nook-leg right front"></i>
+        <i class="nook-leg left rear"></i><i class="nook-leg right rear"></i>
+        <div class="nook-deck"><span class="nook-platter"></span><span class="nook-tonearm"></span></div>
+        <div class="nook-deck-front"></div>
+      </div>
+      <div class="nook-chair">
+        <div class="nook-chair-seat"></div><div class="nook-chair-edge"></div>
+        <div class="nook-chair-back"></div><i class="nook-chair-backpost left"></i><i class="nook-chair-backpost right"></i>
+        <i class="nook-leg left front"></i><i class="nook-leg right front"></i>
+        <i class="nook-leg left rear"></i><i class="nook-leg right rear"></i>
+      </div>
+    </div>
+    <button id="corner-turntable" class="corner-turntable" type="button" aria-label="Open demoDanceR from the corner turntable" aria-controls="soundtrack-panel" aria-expanded="false" data-metric="soundtrack"><span>listen</span></button>
+  </div>
+</div></div>
+<button id="free-mode" type="button" hidden aria-pressed="false">free roam</button>
+<div id="free-ui" hidden>
+  <div id="free-stick" role="group" aria-label="Move with the thumbstick or the W A S D keys"><span></span></div>
+  <p class="free-hint"><span class="touch-only">Left stick to move · drag the room to look</span><span class="desktop-only">W A S D to move · drag to look</span></p>
+</div>
+<section class="entry" id="entry" aria-label="Gallery entrance" hidden>
+  <img id="entrance-photo" class="entrance-photo" src="art/gallery-exterior-steps.webp" alt="Four concrete steps lead to a glass gallery entrance glowing at dusk" fetchpriority="high">
+  <div class="entry-door">
+    <h2>Neither Side</h2>
+    <button id="enter" type="button">enter the gallery</button>
+  </div>
+</section>
+<section id="held-sketch" class="held-sketch" aria-label="Sketch in hand" hidden></section>
+<section id="soundtrack-panel" class="listening-console" aria-labelledby="listening-title" hidden>
+  <div class="listening-meta">
+    <p class="listening-kicker">LISTENING CORNER</p>
+    <h2 id="listening-title" tabindex="-1">demoDanceR</h2>
+    <p id="soundtrack-note" role="status">Five songs by t.kap.</p>
+    <a id="soundtrack-source" href="https://soundcloud.com/tk-ap/sets/demodancer" rel="noopener noreferrer" target="_blank">t.kap · SoundCloud</a>
+  </div>
+  <div class="listening-actions" role="group" aria-label="Turntable controls">
+    <button id="soundtrack-prev" type="button" disabled>previous track</button>
+    <button id="soundtrack-play" type="button" disabled>play record</button>
+    <button id="soundtrack-next" type="button" disabled>next track</button>
+    <button id="soundtrack-close" type="button">keep exploring</button>
+  </div>
+  <details id="soundtrack-fallback" class="listening-fallback">
+    <summary>SoundCloud controls</summary>
+    <div id="soundtrack-embed"></div>
+  </details>
+</section>
+</div>
+<div class="controls">
+<button id="prev">previous</button>
+<button id="turn" class="walk-around"><strong>change your perspective</strong><span>cross to the other side of the room</span></button>
+<button id="next">keep walking</button>
+</div>
+<p class="gallery-guide"><span class="drag-guide">Drag to look down the gallery. Drag across a piece to walk around it.</span><span class="swipe-guide">Swipe to look down the gallery. Swipe across a piece to walk around it.</span> <span>Keep walking to reach the lit sketchbook tables.</span></p>
+<p id="position" role="status"></p>
+</section>
+<section class="caption">
+<div id="sketch-caption" hidden><p class="eyebrow">Sketchbook tables</p><h1 id="sketch-title"></h1><p>Tap the lit tabletop to pick up the sheet.</p><div class="actions"><button id="leave-sketches" type="button">return to the hanging works</button></div></div>
+<div data-original-caption><p class="eyebrow" id="room"></p><h1 id="title"></h1><p id="medium"></p><p class="orientation-note">The originals were reoriented for this digital gallery so each side can be seen and read clearly.</p><p class="print-note">Prints may be available on request.</p></div>
+<div class="actions" data-original-caption><button id="detail">view close up</button><button id="film" hidden>watch the walkaround</button><button id="like" aria-pressed="false"><span aria-hidden="true">♡</span> like</button><button id="inquire">ask about this piece</button><button id="offer">make an offer</button></div>
+</section>
+</main>
+<main id="studio-room" aria-labelledby="studio-title" hidden>
+  <div class="studio-heading">
+    <div><p class="studio-kicker">NEITHER SIDE / STUDY ROOM</p><h1 id="studio-title" tabindex="-1">In Progress</h1></div>
+    <button id="studio-exit" type="button">Back to the gallery</button>
+  </div>
+  <div class="studio-stage" id="studio-stage" aria-label="Two works suspended on wires">
+    <div class="viewport room-roam-viewport" id="studio-viewport"><div class="world" id="studio-world" data-art-side="near">
+      <div class="plane concrete-floor"></div><div class="plane concrete-ceiling"></div>
+      <div class="plane end-wall near-wall annex-return-wall"></div>
+      <div class="plane annex-return-left"></div><div class="plane annex-return-right"></div><div class="plane annex-return-header"></div>
+      <button id="studio-exit-door" class="annex-opening" type="button" aria-label="Walk into the main gallery"><span>MAIN GALLERY</span></button><div class="plane end-wall far-wall"></div>
+      <div class="plane long-wall west-wall"></div><div class="plane long-wall east-wall"></div>
+      <div class="plane light-track light-near"></div><div class="plane light-track light-far"></div>
+      <div class="exhibit" style="--exhibit-x:-120px">
+        <span class="suspension" aria-hidden="true"></span>
+        <button type="button" class="exhibit-face near-face" aria-label="View I Could Never Hate You"><img src="art/in-progress/i-could-never-hate-you.webp" alt="I Could Never Hate You" draggable="false"></button>
+        <button type="button" class="exhibit-face far-face" aria-label="View LOVE THY SELF, work in progress"><span class="studio-wip">WORK IN PROGRESS</span><img src="art/in-progress/love-thy-self.webp" alt="LOVE THY SELF" draggable="false"></button>
+      </div>
+      <div class="exhibit" style="--exhibit-x:120px">
+        <span class="suspension" aria-hidden="true"></span>
+        <button type="button" class="exhibit-face near-face" aria-label="View Green crowned portrait"><img src="art/in-progress/green-crowned-portrait.webp" alt="Green crowned portrait" draggable="false"></button>
+        <button type="button" class="exhibit-face far-face" aria-label="View Abstract collage, work in progress"><span class="studio-wip">WORK IN PROGRESS</span><img src="art/in-progress/abstract-collage.webp" alt="Abstract collage" draggable="false"></button>
+      </div>
+    </div></div>
+    <div class="room-roam-stick" id="studio-stick" role="group" aria-label="Move with the thumbstick or the W A S D keys"><span></span></div>
+  </div>
+  <div class="controls studio-controls" aria-label="Walk through In Progress">
+    <button id="studio-prev" type="button">Previous work</button>
+    <button id="studio-turn" class="walk-around" type="button"><strong>Walk around</strong><span>see the other side</span></button>
+    <button id="studio-next" type="button">Next work</button>
+  </div>
+  <div class="studio-caption">
+    <p id="studio-count">Work 1 of 2</p>
+    <p id="studio-status" class="studio-wip" hidden>Work in progress</p>
+    <h2 id="studio-face-title" aria-live="polite">I Could Never Hate You</h2>
+    <p>Use the thumbstick to move and drag to look. Walk around brings you to the other side.</p>
+    <button id="studio-detail" type="button">View close up</button>
+  </div>
+</main>
+<template id="process-corner-content">
+  <figure id="process-screen" aria-label="Process corner">
+    <div class="process-housing">
+      <video id="process-loop" muted playsinline loop preload="none"
+        poster="art/process/sketchbook-poster.webp" data-src="art/sketchbook-loop.mp4"
+        aria-label="Silent footage of two physical sketchbook spreads and a page turn"></video>
+      <button id="process-toggle" type="button" aria-label="Play sketchbook footage"><span aria-hidden="true">▶</span></button>
+    </div>
+    <figcaption>Sketchbook footage</figcaption>
+  </figure>
+</template>
+<template id="exhibition-wall-content">
+  <div class="exhibition-wall-title" role="group" aria-label="Neither Side by TK Ashwood">
+    <strong>Neither Side</strong><span>TK Ashwood</span>
+    <div id="exhibition-wall-checklist" class="wall-checklist" aria-label="Exhibited works"></div>
+  </div>
+  <button class="exhibition-wall-panel" id="exhibition-wall-reading" type="button" aria-label="Read about TK Ashwood and the artist statement">
+    <span><strong>About TK Ashwood</strong><span id="about-wall-copy"></span></span>
+    <span><strong>Artist statement</strong><span id="statement-wall-copy"></span></span>
+  </button>
+  <div id="wall-canvases"></div>
+</template>
+<template id="annex-architecture">
+  <div class="plane annex-wall-left"></div><div class="plane annex-wall-right"></div><div class="plane annex-wall-header"></div>
+  <div id="annex-shell" aria-hidden="true">
+    <div class="plane annex-floor"></div><div class="plane annex-ceiling"></div>
+    <div class="plane annex-back"></div><div class="plane annex-west"></div><div class="plane annex-east"></div>
+    <div class="annex-preview-work" style="--annex-art-x:-120px"><span class="suspension"></span><img src="art/in-progress/i-could-never-hate-you.webp" alt=""></div>
+    <div class="annex-preview-work" style="--annex-art-x:120px"><span class="suspension"></span><img src="art/in-progress/green-crowned-portrait.webp" alt=""></div>
+  </div>
+  <button id="annex-door" class="annex-opening" type="button" aria-label="Walk into In Progress" aria-controls="studio-room"><span>IN PROGRESS</span></button>
+</template>
+<dialog id="modal"><div class="modal-head"><h2 id="modal-title"></h2><button id="close" aria-label="Close dialog">close</button></div><div id="modal-body"></div></dialog>
+</html>

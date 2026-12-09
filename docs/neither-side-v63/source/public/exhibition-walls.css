@@ -1,0 +1,27 @@
+#world .exhibition-wall-title{position:absolute;left:-350px;top:-270px;width:396px;
+  transform:translateZ(577px) rotateY(180deg);backface-visibility:hidden;
+  font-family:Georgia,serif;color:#24211d;text-align:left;pointer-events:none}
+.exhibition-wall-title>strong{display:block;font-size:42px;line-height:1.02;font-weight:400;letter-spacing:-.045em}
+.exhibition-wall-title>span{display:block;margin-top:11px;font:650 13px/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+#world .exhibition-wall-panel{position:absolute;left:245px;top:-230px;width:252px;min-height:112px;
+  transform:translateZ(-576px);backface-visibility:hidden;display:grid;grid-template-columns:1fr 1fr;
+  gap:11px;padding:11px 10px;text-align:left;background:#efe8d6;color:#231f19;
+  border:1px solid #b9aa92;border-radius:0;font:8.5px/1.34 system-ui,sans-serif}
+.exhibition-wall-panel strong{display:block;margin-bottom:4px;font:700 9px/1.25 system-ui,sans-serif;letter-spacing:.035em}
+#world .exhibition-wall-panel:hover,#world .exhibition-wall-panel:focus-visible{background:#fff5e0;color:#231f19}
+#wall-canvases{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+#wall-canvases .exhibition-wall-art{position:absolute;display:grid;justify-items:start;align-content:start;
+  left:var(--canvas-x);top:-235px;width:136px;transform:translateZ(-566px);backface-visibility:hidden;
+  padding:0;border:0;border-radius:0;background:none;color:#241f1b;text-align:left}
+.exhibition-wall-art img{display:block;width:100%;height:121px;object-fit:contain;object-position:50% 50%;
+  filter:drop-shadow(2px 3px 2px #271e174b)}
+#wall-canvases .exhibition-wall-art:hover img,#wall-canvases .exhibition-wall-art:focus-visible img{outline:2px solid #f1e6d0}
+
+#world .wall-checklist{display:grid;grid-template-columns:1fr 1fr;gap:16px;
+  margin-top:15px;padding-top:9px;border-top:1px solid #484034;font:11.5px/1.23 system-ui,sans-serif}
+#world .wall-checklist h3{margin:0 0 3px;color:#373027;font-size:10.5px;line-height:1.2;
+  letter-spacing:.07em;text-transform:uppercase;font-weight:750}
+#world .wall-checklist ul{margin:0 0 9px;padding:0;list-style:none}
+#world .wall-checklist li{margin:0 0 2px}
+#wall-canvases .wall-paper-art{top:-208.5px}
+#wall-canvases .wall-paper-art img{height:68px;filter:none;box-shadow:1px 2px 3px #28221c65}
