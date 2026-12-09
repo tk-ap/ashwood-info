@@ -1,0 +1,246 @@
+diff --git a/public/gallery.css b/public/gallery.css
+index 006c4fc..8fd57c9 100644
+--- a/public/gallery.css
++++ b/public/gallery.css
+@@ -28,6 +28,8 @@ button:hover,.dm:hover,button[aria-pressed=true]{border-color:var(--accent);colo
+ .caption{padding:1.15rem clamp(1rem,5vw,5rem) 2rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+ .caption p{margin:.2rem 0;color:var(--soft)}.caption .eyebrow{color:var(--accent);letter-spacing:.09em;font-size:.875rem}
+ h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.15;margin:.25rem 0}h1{font-size:clamp(1.65rem,3.3vw,3rem)}h2{font-size:1.65rem}
++/* Artwork captions sit below the work; keep exhibit and room headings unchanged. */
++.caption :is(#title,#sketch-title){font-size:clamp(1.45rem,2.8vw,2.6rem)}
+ .actions{flex-wrap:wrap}.actions button:last-child,.dm{background:#edab92;color:#231510;border-color:#edab92}
+ dialog{color:var(--ink);background:#1c1612;border:1px solid var(--edge);width:min(92vw,830px);max-height:90vh;padding:1.2rem}
+ dialog::backdrop{background:#0c0908e5}.modal-head{justify-content:space-between;gap:1rem;border-bottom:1px solid var(--edge);padding-bottom:.8rem}
+diff --git a/public/index.html b/public/index.html
+index 28516de..9857910 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -4,9 +4,9 @@
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="description" content="Neither Side, an immersive ASHWOOD exhibition of two-sided originals and works on paper.">
+ <title>Neither Side · ASHWOOD</title>
+-<link rel="stylesheet" href="gallery.css?v=inquiries">
++<link rel="stylesheet" href="gallery.css?v=art-caption1">
+ <link rel="stylesheet" href="pov.css?v=approved-layout">
+-<link rel="stylesheet" href="studio.css?v=annex2">
++<link rel="stylesheet" href="studio.css?v=art-caption1">
+ <script defer src="works.js?v=inquiries"></script>
+ <script defer src="interaction-metrics.js?v=hosted1"></script>
+ <script defer src="soundtrack.js?v=quiet-nook2"></script>
+@@ -17,10 +17,8 @@
+ <script defer src="studio.js?v=roam-all"></script>
+ <link rel="stylesheet" href="exhibition-walls.css?v=portrait1">
+ <script defer src="exhibition-walls.js?v=portrait1"></script>
+-<link rel="stylesheet" href="process-screen.css?v=1">
+-<script defer src="process-screen.js?v=1"></script>
+-<link rel="stylesheet" href="viewing-door.css">
+-<script defer src="viewing-door.js"></script>
++<link rel="stylesheet" href="viewing-door.css?v=curtain1">
++<script defer src="viewing-door.js?v=curtain1"></script>
+ <header class="gallery-header">
+ <a class="wordmark" href="./">ASHWOOD<span> / GALLERY</span></a>
+ <button id="soundtrack-quick-pause" type="button" hidden>pause music</button>
+@@ -154,17 +152,6 @@
+     <button id="studio-detail" type="button">View close up</button>
+   </div>
+ </main>
+-<template id="process-corner-content">
+-  <figure id="process-screen" aria-label="Process corner">
+-    <div class="process-housing">
+-      <video id="process-loop" muted playsinline loop preload="none"
+-        poster="art/process/sketchbook-poster.webp" data-src="art/sketchbook-loop.mp4"
+-        aria-label="Silent footage of two physical sketchbook spreads and a page turn"></video>
+-      <button id="process-toggle" type="button" aria-label="Play sketchbook footage"><span aria-hidden="true">▶</span></button>
+-    </div>
+-    <figcaption>Sketchbook footage</figcaption>
+-  </figure>
+-</template>
+ <template id="exhibition-wall-content">
+   <div class="exhibition-wall-title" role="group" aria-label="Neither Side by TK Ashwood">
+     <strong>Neither Side</strong><span>TK Ashwood</span>
+diff --git a/public/studio.css b/public/studio.css
+index d9f49d2..7dda843 100644
+--- a/public/studio.css
++++ b/public/studio.css
+@@ -23,7 +23,7 @@
+ #studio-room .studio-caption{padding:1rem clamp(1rem,6vw,5rem) 2rem}
+ #studio-room .studio-caption p{margin:.2rem 0 .65rem;color:var(--soft)}
+ #studio-room .studio-caption #studio-status{color:#332415;margin-bottom:.1rem}
+-#studio-room .studio-caption h2{margin:.25rem 0 .55rem;font-size:clamp(1.5rem,3vw,2.5rem)}
++#studio-room .studio-caption #studio-face-title{margin:.25rem 0 .55rem;font-size:clamp(1.35rem,2.65vw,2.2rem)}
+ #studio-room .studio-controls button:disabled{opacity:.52;cursor:default}
+ @media(max-width:560px){
+   #studio-room .studio-heading{align-items:center}
+diff --git a/public/viewing-door.css b/public/viewing-door.css
+index 3f51044..1bc3ff4 100644
+--- a/public/viewing-door.css
++++ b/public/viewing-door.css
+@@ -1,20 +1,33 @@
++/* A recessed passage in front of the west wall, with the same fabric as
++   the screening room. No screen or preview is visible from the gallery. */
+ #world .viewing-room-door {
+-  position:absolute;left:-81px;top:-240px;width:162px;height:240px;
+-  transform:translate3d(-916px,0,-180px) rotateY(90deg);
+-  display:block;box-sizing:border-box;border:7px solid #584639;border-bottom-width:4px;
+-  border-radius:2px 2px 0 0;text-decoration:none;color:#f3daba;
+-  background:radial-gradient(ellipse at 50% 87%,#865930 0,#543533 24%,#2c1c1e 62%,#1c1314);
+-  box-shadow:1px 0 0 #ac9273,-1px 0 0 #ac9273,inset 0 0 18px #170f0f;
+-  backface-visibility:hidden;touch-action:manipulation;
++  position:absolute;left:-94px;top:-239px;width:188px;height:239px;
++  z-index:1;transform:translate3d(-855px,0,-180px) rotateY(90deg);
++  transform-style:preserve-3d;display:block;box-sizing:border-box;
++  color:#e9d4bc;text-decoration:none;backface-visibility:hidden;touch-action:manipulation;
+ }
+-#world .viewing-room-door::after {
+-  content:"";position:absolute;left:22px;right:22px;top:94px;bottom:10px;
+-  background:linear-gradient(90deg,#1c1314 0%,#44302a 9%,#2b1f1f 19%,#26191c 81%,#493030 91%,#1c1314);
+-  box-shadow:inset 0 6px 22px #181012;opacity:.7;pointer-events:none;
++#world .viewing-room-door i{display:block;position:absolute;pointer-events:none}
++#world .passage-depth{inset:-1px -26px 0;transform:translateZ(-69px);background:linear-gradient(#20161a 0 56%,#3f2a26 80%,#5b3c2a)}
++#world .passage-return{top:0;width:70px;height:239px;background:linear-gradient(90deg,#392328,#20161a 80%)}
++#world .passage-return.left{left:0;transform-origin:left;transform:rotateY(90deg)}
++#world .passage-return.right{right:0;transform-origin:right;transform:rotateY(-90deg);background:linear-gradient(270deg,#392328,#20161a 80%)}
++#world .passage-floor{bottom:0;width:100%;height:70px;transform-origin:center bottom;transform:translateY(-1px) rotateX(90deg);
++  background:radial-gradient(ellipse at 50% 10%,#815f44 0,#3f2a22 75%)}
++#world .passage-lintel{top:0;width:100%;height:70px;transform-origin:center top;transform:rotateX(-90deg);background:#25191b}
++#world .passage-curtain{
++  top:0;bottom:1px;width:36px;transform:translateZ(3px);
++  background:linear-gradient(0deg,#170f12aa,transparent 42%,#160e1280),
++    repeating-linear-gradient(90deg,#211116 0,#512d35 6px,#603640 8px,#2f191f 14px);
++  box-shadow:0 2px 5px #1910119e;border-radius:0 0 4px 4px;
+ }
+-#world .viewing-room-door span {
+-  display:block;margin:24px 7px 0;border:1px solid #b6935d80;background:#2c201a;
+-  padding:6px 3px;text-align:center;font:650 14px/1.2 system-ui,sans-serif;letter-spacing:.10em;
+-  text-transform:uppercase;text-wrap:balance;
++#world .passage-curtain.left{left:-4px;clip-path:polygon(0 0,100% 0,72% 52%,88% 100%,0 100%)}
++#world .passage-curtain.right{right:-4px;clip-path:polygon(0 0,100% 0,100% 100%,12% 100%,28% 52%)}
++#world .viewing-room-door span{
++  display:block;position:absolute;bottom:100%;width:100%;padding:7px 3px;
++  background:#2c2220;border-bottom:2px solid #745749;text-align:center;
++  font:500 13px/1.2 system-ui,sans-serif;letter-spacing:.11em;text-transform:uppercase;
++  color:#f2deca;pointer-events:none;
+ }
+-#world .viewing-room-door:hover,#world .viewing-room-door:focus-visible {outline:2px solid #e8c491;outline-offset:3px}
++#world .viewing-room-door:hover span,#world .viewing-room-door:focus-visible span{color:#fff7e8}
++#world .viewing-room-door:focus-visible{outline:2px solid #e8c491;outline-offset:4px}
++.passage-shade{position:fixed;inset:0;z-index:999;pointer-events:none;background:#170f12;opacity:0}
+diff --git a/public/viewing-door.js b/public/viewing-door.js
+index 9e1fb1b..9d644e6 100644
+--- a/public/viewing-door.js
++++ b/public/viewing-door.js
+@@ -1,34 +1,66 @@
+ 'use strict';
+ {
+-  const doorZ=-180, threshold=-895;
++  const doorZ=-180, threshold=-872;
+   const portal=document.createElement('a');
+   portal.id='viewing-room-door';
+   portal.className='viewing-room-door';
+   portal.href='/viewing-room.html';
+   portal.setAttribute('aria-label','Enter the viewing room');
++  for(const part of ['depth','return left','return right','floor','lintel','curtain left','curtain right']){
++    const panel=document.createElement('i');
++    panel.className='passage-'+part;
++    panel.setAttribute('aria-hidden','true');
++    portal.append(panel);
++  }
+   const label=document.createElement('span');
+   label.textContent='Viewing room';
+   portal.append(label);
+   world.append(portal);
++  const shade=document.createElement('div');
++  shade.className='passage-shade';
++  shade.setAttribute('aria-hidden','true');
++  document.body.append(shade);
++
+   let crossing=false;
+-  // The frame is on an empty stretch of the left wall. Either walk up to
+-  // the threshold or select the physical doorway to enter.
++  function go(){
++    if(crossing)return false;
++    crossing=true;
++    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
++    const arrive=()=>window.location.assign(portal.href+'#through-passage');
++    if(reduced){arrive();return true;}
++    const from={...camera}, landing={x:-922,z:doorZ,y:-152,yaw:-Math.PI/2,pitch:0};
++    window.galleryFreeRoam?.set(false,false);
++    animateCamera(680,t=>{
++      shade.style.opacity=String(Math.max(0,(t-.62)/.38));
++      return interpolate(from,landing,t);
++    },arrive);
++    return true;
++  }
++  portal.addEventListener('click',event=>{
++    if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey||event.button!==0)return;
++    event.preventDefault();
++    go();
++  });
+   window.galleryViewingDoor={
+     cross(position){
+-      if(crossing||position.x>threshold||Math.abs(position.z-doorZ)>53)return false;
+-      crossing=true;
+-      const landing={...camera,x:-920,z:doorZ,y:-152,yaw:Math.PI/2,pitch:0};
+-      const from={...camera};
+-      window.galleryFreeRoam?.set(false,false);
+-      animateCamera(350,t=>interpolate(from,landing,t),()=>window.location.assign(portal.href));
+-      return true;
++      if(position.x>threshold||Math.abs(position.z-doorZ)>54)return false;
++      return go();
+     }
+   };
++  addEventListener('pageshow',({persisted})=>{
++    if(!persisted)return;
++    shade.style.opacity='0';
++    if(!crossing)return;
++    crossing=false;
++    enterGallery(false);
++    placeCamera({x:-795,y:-152,z:doorZ,yaw:-Math.PI/2,pitch:0});
++    render();
++    window.galleryFreeRoam?.startDefault();
++  });
+   if(location.hash==='#viewing-room-return'){
+-    // A normal same-tab link brings people inside the building, at the door.
+     enterGallery(false);
+     perspective=1;
+-    placeCamera({x:-705,y:-152,z:doorZ,yaw:-Math.PI/2,pitch:0});
++    placeCamera({x:-650,y:-152,z:doorZ,yaw:-Math.PI/2,pitch:0});
+     render();
+     window.galleryFreeRoam?.startDefault();
+     history.replaceState(history.state,'',location.pathname+location.search);
+diff --git a/public/viewing-room.html b/public/viewing-room.html
+index be75c9a..d10a006 100644
+--- a/public/viewing-room.html
++++ b/public/viewing-room.html
+@@ -1,10 +1,13 @@
+ <!doctype html>
+ <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="description" content="A silent collage of real footage from TK Ashwood’s physical art practice, shown inside a separate digital exhibition.">
+ <title>Viewing Room · Neither Side</title>
++<script>if(location.hash==='#through-passage')document.documentElement.classList.add('from-passage');</script>
+ <link rel="stylesheet" href="room-roam.css">
+ <script src="room-roam.js" defer></script>
+ <style>
+ *{box-sizing:border-box}body{margin:0;background:#161310;color:#f4e9d9;font:14px/1.4 system-ui,sans-serif}
++@media(prefers-reduced-motion:no-preference){html.from-passage body{animation:room-reveal .32s ease-out both}@keyframes room-reveal{from{opacity:0}to{opacity:1}}}
++html.from-passage{background:#170f12}
+ header{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px clamp(15px,5vw,62px);border-bottom:1px solid #6d554441;background:#161310}
+ .room-exit{display:inline-flex;align-items:center;min-height:44px;padding:5px 12px;border:1px solid #917455;border-radius:2px;text-decoration:none;color:#f4e9d9;background:#241a17;font-weight:600;white-space:nowrap}
+ .room-exit:hover,.room-exit:focus-visible{background:#51372b;color:#fff}
+diff --git a/tests/deployment.test.mjs b/tests/deployment.test.mjs
+index d8cd18f..1f5aa7d 100644
+--- a/tests/deployment.test.mjs
++++ b/tests/deployment.test.mjs
+@@ -60,12 +60,7 @@ test('built Worker preserves gallery routes and aggregates taps in SQLite',async
+       assert.equal(Buffer.from(await canvas.arrayBuffer()).toString('ascii',8,12),'WEBP');
+     }
+     assert.doesNotMatch(studio,/id="left-wall-studies"/);
+-    assert.match(studio,/id="process-loop" muted playsinline loop preload="none"/);
+-    const footage=await worker.fetch(new Request(origin+'/art/sketchbook-loop.mp4',{headers:{range:'bytes=0-31'}}),env);
+-    assert.equal(footage.status,206);
+-    assert.match(footage.headers.get('content-type'),/video\/mp4/);
+-    assert.match(footage.headers.get('content-range'),/^bytes 0-31\//);
+-    assert.equal(Buffer.from(await footage.arrayBuffer()).toString('ascii',4,8),'ftyp');
++    assert.doesNotMatch(studio,/id="process-loop"|process-screen\.js|process-corner-content/);
+     const hanging = await (await worker.fetch(new Request(origin+'/exhibition-walls.js'),env)).text();
+     assert.match(hanging,/green-yellow-canvas\.webp',x:540,width:172/);
+     assert.match(hanging,/\.\.\.canvases,\s*\{title:paperTitle,src:'art\/wall\/green-red-portrait\.webp',x:750,width:51/);
