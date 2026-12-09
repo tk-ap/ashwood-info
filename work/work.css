@@ -36,6 +36,10 @@ body.work-page{margin:0;background:var(--work-bg);color:var(--work-paper);font-f
 .physical-mark i:nth-child(2){height:92%;transform:rotate(7deg);border-radius:42% 55% 45% 49%}
 .physical-mark i:nth-child(3){height:64%;transform:rotate(18deg)}
 .practice[href]:hover .practice-media img{transform:scale(1.025);filter:contrast(1.03)}
+.work-offer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem 2.25rem;padding:clamp(28px,5vw,58px) clamp(24px,5vw,78px);border-bottom:1px solid var(--work-rule)}
+.work-offer h2{margin:0;font:400 clamp(1.4rem,3vw,2rem)/1.15 Georgia,"Times New Roman",serif}
+.work-offer p{max-width:52ch;margin:.6rem 0 0;line-height:1.5;color:var(--work-muted)}
+.work-offer a{color:inherit;text-underline-offset:.28em}
 .work-end{min-height:48svh;padding:clamp(64px,9vw,130px) clamp(24px,5vw,78px);display:flex;flex-direction:column;justify-content:space-between;gap:80px}
 .work-end p{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(48px,8vw,110px);line-height:.9;letter-spacing:-.05em}
 .work-end a{width:max-content;color:inherit;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:7px;font:600 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
