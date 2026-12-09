@@ -1,0 +1,44 @@
+diff --git a/public/index.html b/public/index.html
+index 2eb42ba..8f2ea0b 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -5,7 +5,7 @@
+ <meta name="description" content="Neither Side, an immersive ASHWOOD exhibition of two-sided originals and works on paper.">
+ <title>Neither Side · ASHWOOD</title>
+ <link rel="stylesheet" href="gallery.css?v=art-caption1">
+-<link rel="stylesheet" href="pov.css?v=approved-layout">
++<link rel="stylesheet" href="pov.css?v=smooth-title-wall">
+ <link rel="stylesheet" href="studio.css?v=art-caption1">
+ <script defer src="works.js?v=inquiries"></script>
+ <script defer src="interaction-metrics.js?v=hosted1"></script>
+diff --git a/public/pov.css b/public/pov.css
+index 74119d6..b78f5c3 100644
+--- a/public/pov.css
++++ b/public/pov.css
+@@ -75,7 +75,7 @@ main:has(.entry:not([hidden])) .stage{height:clamp(400px,72vh,900px);min-height:
+ .entrance-architecture{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+ .facade{
+   top:-340px;height:340px;transform:translateZ(580px);backface-visibility:visible;
+-  background:repeating-linear-gradient(0deg,#1d23250d 0 1px,transparent 1px 24px),linear-gradient(#8c8e8c,#777978);
++  background:linear-gradient(#8c8e8c,#777978);
+ }
+ .facade-left{left:-930px;width:324px}
+ .facade-right{left:-394px;width:454px}
+diff --git a/tests/approved-layout.test.mjs b/tests/approved-layout.test.mjs
+index 09c9cd7..37c4608 100644
+--- a/tests/approved-layout.test.mjs
++++ b/tests/approved-layout.test.mjs
+@@ -11,5 +11,12 @@ test('the approved gallery scene stays unchanged when the study room is edited',
+   const layout = read('gallery.js').split('const sketches =')[1].split('function sketchImage')[0];
+   assert.equal(hash(world), '8285d3472f96650f6b9197c38c75399506ab0e6f89d61faa26260a39c60fc112', 'world geometry and furniture match the approved layout');
+   assert.equal(hash(layout), '4b7cd29e76bb63b513a8d45f70ba513ca385e530f23f1fd0b289daaf978c9f67', 'table positions and the walking route match the approved layout');
+-  assert.equal(hash(read('pov.css')), 'e15e53e72995a2888d5571ae0e1e51db68014eb4baaa2bb40696a7c4254c92be', 'the study styles are not part of 3D scene styles');
++  assert.equal(hash(read('pov.css')), '8ed4f719fd1e5b3305e0aa591ab1aacfbc8ea047b0aab5b34fe28ebd5fc34130', 'the study styles are not part of 3D scene styles');
++});
++
++test('the title wall has plain shading with no horizontal siding pattern', () => {
++  const facade = read('pov.css').match(/^\.facade\{([^}]+)\}/m)?.[1];
++  assert.ok(facade);
++  assert.match(facade, /background:linear-gradient\(#8c8e8c,#777978\)/);
++  assert.doesNotMatch(facade, /repeating-linear-gradient/);
+ });
