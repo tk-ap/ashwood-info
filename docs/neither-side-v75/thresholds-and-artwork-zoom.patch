@@ -1,0 +1,601 @@
+diff --git a/public/art-zoom.css b/public/art-zoom.css
+new file mode 100644
+index 0000000..d1fa3fb
+--- /dev/null
++++ b/public/art-zoom.css
+@@ -0,0 +1,16 @@
++.art-zoom{margin:1rem 0 0}
++.art-zoom-frame{
++  width:100%;height:min(56dvh,520px);overflow:auto;overscroll-behavior:contain;
++  background:#110d0b;touch-action:pan-x pan-y pinch-zoom;
++}
++.art-zoom-surface{width:max(100%,var(--art-width,0px));height:max(100%,var(--art-height,0px));display:grid;place-items:center}
++#modal-body .art-zoom img{
++  width:var(--art-width,auto);height:var(--art-height,auto);max-width:none;max-height:none;
++  margin:0;user-select:none;object-fit:contain;
++}
++.art-zoom[data-zoomed] .art-zoom-frame{cursor:grab}
++.art-zoom[data-panning] .art-zoom-frame{cursor:grabbing}
++.art-zoom-controls{display:flex;align-items:center;justify-content:center;gap:.55rem;padding:.45rem 0}
++.art-zoom-controls output{min-width:3.3rem;text-align:center;font:600 .875rem/1.2 system-ui,sans-serif}
++.art-zoom-controls button{min-width:44px;min-height:44px;padding:.375rem .6rem}
++.art-zoom-controls button:disabled{opacity:.45;cursor:default}
+diff --git a/public/art-zoom.js b/public/art-zoom.js
+new file mode 100644
+index 0000000..e93076a
+--- /dev/null
++++ b/public/art-zoom.js
+@@ -0,0 +1,74 @@
++'use strict';
++// Use the exact displayed image: no replacement pixels, and preserve its crop.
++window.galleryArtworkZoom=image=>{
++  const viewer=document.createElement('figure');
++  viewer.className='art-zoom';
++  const frame=document.createElement('div');
++  frame.className='art-zoom-frame';
++  frame.tabIndex=0;
++  frame.setAttribute('role','region');
++  frame.setAttribute('aria-label','Artwork detail. Scroll or use the arrow keys to pan when zoomed.');
++  const surface=document.createElement('div');
++  surface.className='art-zoom-surface';
++  image.draggable=false;
++  surface.append(image);
++  frame.append(surface);
++  const controls=document.createElement('div');
++  controls.className='art-zoom-controls';
++  const make=(label,text)=>{
++    const b=document.createElement('button');
++    b.type='button';b.setAttribute('aria-label',label);b.textContent=text;return b;
++  };
++  const minus=make('Zoom out','−'),plus=make('Zoom in','+'),fit=make('Fit the artwork','Fit');
++  const status=document.createElement('output');
++  status.setAttribute('aria-live','polite');
++  controls.append(minus,status,plus,fit);
++  viewer.append(frame,controls);
++  const scales=[1,1.5,2,3];
++  let step=0,grab=null;
++  function size(center=false){
++    if(!image.naturalWidth||!image.naturalHeight||!frame.clientWidth||!frame.clientHeight)return;
++    const width=frame.clientWidth,height=frame.clientHeight;
++    const previousX=frame.scrollWidth,previousY=frame.scrollHeight;
++    const anchorX=center ? .5 : (frame.scrollLeft+width/2)/previousX;
++    const anchorY=center ? .5 : (frame.scrollTop+height/2)/previousY;
++    const scale=Math.min(width/image.naturalWidth,height/image.naturalHeight)*scales[step];
++    viewer.style.setProperty('--art-width',image.naturalWidth*scale+'px');
++    viewer.style.setProperty('--art-height',image.naturalHeight*scale+'px');
++    frame.scrollLeft=frame.scrollWidth*anchorX-width/2;
++    frame.scrollTop=frame.scrollHeight*anchorY-height/2;
++  }
++  function zoom(index){
++    step=Math.max(0,Math.min(scales.length-1,index));
++    viewer.toggleAttribute('data-zoomed',step>0);
++    status.textContent=Math.round(scales[step]*100)+'%';
++    minus.disabled=step===0;plus.disabled=step===scales.length-1;
++    size();
++  }
++  minus.onclick=()=>zoom(step-1);plus.onclick=()=>zoom(step+1);fit.onclick=()=>zoom(0);
++  frame.addEventListener('keydown',e=>{
++    if(!['+','=','-','0'].includes(e.key))return;
++    e.preventDefault();zoom(e.key==='0'?0:step+(e.key==='-'?-1:1));
++  });
++  frame.addEventListener('pointerdown',e=>{
++    if(!step||e.button!==0||e.pointerType==='touch')return;
++    frame.setPointerCapture(e.pointerId);
++    grab={id:e.pointerId,x:e.clientX,y:e.clientY,left:frame.scrollLeft,top:frame.scrollTop};
++    viewer.setAttribute('data-panning','');
++  });
++  frame.addEventListener('pointermove',e=>{
++    if(e.pointerId!==grab?.id)return;
++    frame.scrollLeft=grab.left+grab.x-e.clientX;
++    frame.scrollTop=grab.top+grab.y-e.clientY;
++  });
++  for(const action of ['pointerup','pointercancel','lostpointercapture'])frame.addEventListener(action,e=>{
++    if(e.pointerId!==grab?.id)return;
++    grab=null;viewer.removeAttribute('data-panning');
++  });
++  const onLoad=()=>size(true);
++  image.addEventListener('load',onLoad);
++  const observer=new ResizeObserver(size.bind(null,false));
++  observer.observe(frame);
++  zoom(0);
++  return {viewer,dispose(){observer.disconnect();image.removeEventListener('load',onLoad);}};
++};
+diff --git a/public/free-roam.js b/public/free-roam.js
+index cafa689..ed44871 100644
+--- a/public/free-roam.js
++++ b/public/free-roam.js
+@@ -44,14 +44,16 @@
+     const pitch=clamp(camera.pitch+(Number(keys.has('ArrowUp'))-Number(keys.has('ArrowDown')))*dt*1.45,-.94,.45);
+     const mag=Math.max(1,Math.hypot(x,y));x/=mag;y/=mag;
+     const pace=196*dt;
+-    const position=offset(camera.x,camera.z,
+-      (x*Math.cos(yaw)-y*Math.sin(yaw))*pace,
+-      (x*Math.sin(yaw)+y*Math.cos(yaw))*pace);
+-    const towardAnnex=position.z<camera.z;
+-    const towardViewingRoom=position.x<camera.x;
++    const prior={x:camera.x,z:camera.z};
++    const dx=(x*Math.cos(yaw)-y*Math.sin(yaw))*pace;
++    const dz=(x*Math.sin(yaw)+y*Math.cos(yaw))*pace;
++    const position=offset(prior.x,prior.z,dx,dz);
++    // Probe in the intended direction even if the wall stops the camera.
++    // Block this probe at the existing furniture/art collision volumes.
++    const probe={x:prior.x+dx,z:prior.z+dz};
++    const clear=!solids.some(o=>Math.abs(probe.x-o.x)<o.hw+padding && Math.abs(probe.z-o.z)<o.hd+padding);
+     frame({...camera,...position,yaw,pitch});
+-    if(towardAnnex&&window.galleryStudioDoor?.cross(position))return;
+-    if(towardViewingRoom&&window.galleryViewingDoor?.cross(position))return;
++    if(clear&&(window.galleryStudioDoor?.cross(prior,probe)||window.galleryViewingDoor?.cross(prior,probe)))return;
+     if(keys.size||inputX||inputY)timer=requestAnimationFrame(drive);else then=0;
+   }
+   function wake(){if(!timer && (keys.size||inputX||inputY))timer=requestAnimationFrame(drive);}
+diff --git a/public/gallery.js b/public/gallery.js
+index ceac8e0..b4daa85 100644
+--- a/public/gallery.js
++++ b/public/gallery.js
+@@ -35,12 +35,11 @@ function render() {
+   corner.tabIndex = cornerInView ? 0 : -1;
+   corner.setAttribute('aria-hidden', String(!cornerInView));
+   exhibits.forEach((exhibit,index) => {
+-    const selected = index === stop;
+     const [name] = visibleFace(works[index]);
+     for (const [side,face] of exhibit.faces.entries()) {
+       face.tabIndex = side === perspective ? 0 : -1;
+       face.setAttribute('aria-hidden', String(side !== perspective));
+-      face.setAttribute('aria-label',(selected ? 'view ' : 'approach ') + name.toLowerCase());
++      face.setAttribute('aria-label','view ' + name.toLowerCase());
+     }
+   });
+   $('room').textContent = work.room;
+@@ -85,8 +84,15 @@ function button(label, action, metric, key) {
+   return el;
+ }
+ 
++let artworkZoom;
+ function open(title, ...content) {
++  artworkZoom?.dispose();
++  artworkZoom=null;
+   $('modal-title').textContent = title;
++  if(content[0] instanceof HTMLImageElement){
++    artworkZoom=galleryArtworkZoom(content[0]);
++    content[0]=artworkZoom.viewer;
++  }
+   modalBody.replaceChildren(...content);
+   if (!modal.open) {
+     previousFocus = document.activeElement;
+@@ -108,7 +114,7 @@ function closeup() {
+   content.push(button('change your perspective', () => {
+     changePerspective();
+     closeup();
+-    modalBody.querySelector('button').focus();
++    modalBody.querySelector('[data-metric="perspective"]').focus();
+   }, 'perspective'));
+   if (work.film) content.push(button('watch the walkaround',showFilm, 'film'));
+   open(title,...content);
+@@ -228,8 +234,9 @@ const artistStatementCopy = [
+   'that’s how i exist, too. nonbinary. queer. both at the same time. scaled to the curiosity of the observer.'
+ ];
+ $('close').onclick = () => modal.close();
+-modal.addEventListener('close', () => previousFocus?.focus());
++modal.addEventListener('close', () => {artworkZoom?.dispose();artworkZoom=null;previousFocus?.focus();});
+ document.addEventListener('keydown', event => {
++  if (modal.open) return;
+   if (!$('held-sketch').hidden) {
+     if (event.key === 'Escape') putDownSketch(true);
+     return;
+@@ -370,9 +377,11 @@ const exhibits = works.map((work,index) => {
+     img.classList.toggle('blank-face',!record);
+     face.append(img);
+     face.onclick = () => {
+-      if (freeWalking) { stop = index; render(); closeup(); }
+-      else if (index === stop) closeup();
+-      else walk(index);
++      if (animationFrame || modal.open) return;
++      stop = index;
++      perspective = side;
++      render();
++      closeup();
+     };
+     return face;
+   });
+@@ -565,6 +574,10 @@ function inspectSketch() {
+     pose();
+   }
+   if (reversible) actions.append(button('view the other face', () => turn(1)));
++  actions.append(button('view close up', () => {
++    const face=Number(reversible && Math.cos(yaw * Math.PI / 180) < 0);
++    open(sketch.faces[face][0],sketchImage(sketch.faces[face]));
++  }));
+   actions.append(button('put down', () => putDownSketch(true)));
+   inspection.addEventListener('pointerdown', event => {
+     if (grab || !event.isPrimary || event.button !== 0) return;
+diff --git a/public/index.html b/public/index.html
+index 8f2ea0b..43173b4 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -7,18 +7,21 @@
+ <link rel="stylesheet" href="gallery.css?v=art-caption1">
+ <link rel="stylesheet" href="pov.css?v=smooth-title-wall">
+ <link rel="stylesheet" href="studio.css?v=art-caption1">
+-<script defer src="works.js?v=inquiries"></script>
++<script defer src="works.js?v=letter-title1"></script>
+ <script defer src="interaction-metrics.js?v=hosted1"></script>
+ <script defer src="soundtrack.js?v=quiet-nook2"></script>
+-<script defer src="gallery.js?v=wall-checklist2"></script>
+-<script defer src="free-roam.js?v=viewing-door1"></script>
++<link rel="stylesheet" href="art-zoom.css?v=1">
++<script defer src="art-zoom.js?v=1"></script>
++<script defer src="gallery.js?v=art-zoom1"></script>
++<script defer src="thresholds.js?v=walk1"></script>
++<script defer src="free-roam.js?v=walk1"></script>
+ <link rel="stylesheet" href="room-roam.css?v=1">
+ <script defer src="room-roam.js?v=1"></script>
+-<script defer src="studio.js?v=roam-all"></script>
++<script defer src="studio.js?v=walk1"></script>
+ <link rel="stylesheet" href="exhibition-walls.css?v=wall-lettering2">
+ <script defer src="exhibition-walls.js?v=back-wall-spacing1"></script>
+ <link rel="stylesheet" href="viewing-door.css?v=curtain1">
+-<script defer src="viewing-door.js?v=curtain1"></script>
++<script defer src="viewing-door.js?v=walk1"></script>
+ <header class="gallery-header">
+ <a class="wordmark" href="./">ASHWOOD<span> / GALLERY</span></a>
+ <button id="soundtrack-quick-pause" type="button" hidden>pause music</button>
+diff --git a/public/machine.html b/public/machine.html
+index 6b94bd1..642953f 100644
+--- a/public/machine.html
++++ b/public/machine.html
+@@ -6,7 +6,7 @@
+ <meta name="description" content="Five works, one glass cabinet. An interactive ASHWOOD gallery.">
+ <title>Neither Side · ASHWOOD vending machine</title>
+ <link rel="stylesheet" href="machine.css?v=inquiries">
+-<script defer src="works.js?v=inquiries"></script>
++<script defer src="works.js?v=letter-title1"></script>
+ <script defer src="interaction-metrics.js?v=hosted1"></script>
+ <script defer src="machine.js?v=inquiries"></script>
+ </head>
+diff --git a/public/studio.js b/public/studio.js
+index 6b52859..53ea585 100644
+--- a/public/studio.js
++++ b/public/studio.js
+@@ -118,12 +118,13 @@
+       approach,goThrough);
+     return true;
+   }
+-  function returnToExhibition(){
++  function returnToExhibition(walked=false){
+     if(transitioning||studio.hidden)return;
+     transitioning=true;
+     cancelAnimationFrame(motion);motion=0;
+     const from=pose;
+-    const exit={x:0,z:310,yaw:Math.PI};
++    studioRoam.reset();
++    const exit={x:0,z:382,yaw:Math.PI};
+     const lineUp={x:0,z:from.z,yaw:Math.PI};
+     const atThreshold=()=>{
+       studio.hidden=true;
+@@ -136,16 +137,21 @@
+       document.getElementById('stage').scrollIntoView({block:'start',behavior:'instant'});
+       stage.classList.add('is-crossing-annex');
+       animateCamera(900,t=>interpolate(shared,inside,t),()=>{
+-        animateCamera(880,perimeterWalk(inside,galleryPose),()=>{
++        const finish=()=>{
+           stage.classList.remove('is-crossing-annex');
+-          if(resumeRoam)window.galleryFreeRoam?.set(true,false);
+-          window.scrollTo(0,originalScroll);
+-          origin?.focus({preventScroll:true});
++          if(walked||resumeRoam)window.galleryFreeRoam?.set(true,false);
++          if(!walked){
++            window.scrollTo(0,originalScroll);
++            origin?.focus({preventScroll:true});
++          }
+           transitioning=false;
+-        });
++        };
++        if(walked)finish();
++        else animateCamera(880,perimeterWalk(inside,galleryPose),finish);
+       });
+     };
+-    animate(t=>interpolateStudio(from,lineUp,t),()=>{
++    if(walked)animate(t=>interpolateStudio(from,exit,t),atThreshold,480);
++    else animate(t=>interpolateStudio(from,lineUp,t),()=>{
+       animate(t=>interpolateStudio(lineUp,exit,t),atThreshold,920);
+     },550);
+   }
+@@ -161,15 +167,15 @@
+     showStudio(false);
+   }
+   window.galleryStudioDoor={
+-    cross(point){
+-      if(point.z>-545||Math.abs(point.x-doorX)>50)return false;
++    cross(from,to){
++      if(!crossesGalleryThreshold(from,to,galleryThresholds.studioIn))return false;
+       return approachDoor(door,true);
+     }
+   };
+   window.addEventListener('hashchange',openLinkedRoom);
+   door.addEventListener('click',()=>approachDoor(door));
+-  $('studio-exit').addEventListener('click',returnToExhibition);
+-  $('studio-exit-door').addEventListener('click',returnToExhibition);
++  $('studio-exit').addEventListener('click',()=>returnToExhibition());
++  $('studio-exit-door').addEventListener('click',()=>returnToExhibition());
+   turn.addEventListener('click',walkAround);
+   prev.addEventListener('click',()=>walkTo(item-1));
+   next.addEventListener('click',()=>walkTo(item+1));
+@@ -178,7 +184,7 @@
+     if(motion||transitioning)return;
+     item=i;caption();closeStudy();
+   })));
+-  installRoomRoam({
++  const studioRoam=installRoomRoam({
+     viewport:view,stick:$('studio-stick'),
+     enabled:()=>!studio.hidden&&!transitioning&&!motion&&!modal.open,
+     move(a,b,dt){
+@@ -188,7 +194,7 @@
+         !centers.some(center=>Math.abs(x-center)<100&&Math.abs(z)<18);
+       let {x,z}=pose;
+       if(can(x+dx,z))x+=dx;
+-      if(dz>0&&z+dz>=350&&Math.abs(x)<51){returnToExhibition();return;}
++      if(crossesGalleryThreshold(pose,{x,z:z+dz},galleryThresholds.studioOut)){returnToExhibition(true);return;}
+       if(can(x,z+dz))z+=dz;
+       paint({...pose,x,z});
+       const n=Math.abs(x-centers[0])<=Math.abs(x-centers[1])?0:1;
+diff --git a/public/thresholds.js b/public/thresholds.js
+new file mode 100644
+index 0000000..4a752f8
+--- /dev/null
++++ b/public/thresholds.js
+@@ -0,0 +1,19 @@
++'use strict';
++// The walking thresholds sit just inside each door, before the wall collider.
++window.galleryThresholds=Object.freeze({
++  viewingIn:{axis:'x',direction:-1,plane:-857,middle:-180,half:61},
++  viewingOut:{axis:'z',direction:1,plane:352,middle:0,half:61},
++  studioIn:{axis:'z',direction:-1,plane:-548,middle:-436,half:62},
++  studioOut:{axis:'z',direction:1,plane:355,middle:0,half:62}
++});
++window.crossesGalleryThreshold=(from,to,{axis,direction,plane,middle,half})=>{
++  const lateral=axis==='x'?'z':'x';
++  const forward=direction*(to[axis]-from[axis]);
++  if(forward<=1e-5||direction*(to[axis]-plane)<0)return false;
++  // Detect a diagonal step at the plane, or a visitor sliding into alignment
++  // after reaching the wall. A purely sideways or outward step never enters.
++  const distance=direction*(plane-from[axis]);
++  const side=distance<=0?to[lateral]:
++    from[lateral]+(to[lateral]-from[lateral])*Math.min(1,distance/forward);
++  return Math.abs(side-middle)<=half;
++};
+diff --git a/public/viewing-door.js b/public/viewing-door.js
+index 9d644e6..6946235 100644
+--- a/public/viewing-door.js
++++ b/public/viewing-door.js
+@@ -1,6 +1,6 @@
+ 'use strict';
+ {
+-  const doorZ=-180, threshold=-872;
++  const doorZ=galleryThresholds.viewingIn.middle;
+   const portal=document.createElement('a');
+   portal.id='viewing-room-door';
+   portal.className='viewing-room-door';
+@@ -42,8 +42,8 @@
+     go();
+   });
+   window.galleryViewingDoor={
+-    cross(position){
+-      if(position.x>threshold||Math.abs(position.z-doorZ)>54)return false;
++    cross(from,to){
++      if(!crossesGalleryThreshold(from,to,galleryThresholds.viewingIn))return false;
+       return go();
+     }
+   };
+@@ -60,7 +60,7 @@
+   if(location.hash==='#viewing-room-return'){
+     enterGallery(false);
+     perspective=1;
+-    placeCamera({x:-650,y:-152,z:doorZ,yaw:-Math.PI/2,pitch:0});
++    placeCamera({x:-740,y:-152,z:doorZ,yaw:Math.PI/2,pitch:0});
+     render();
+     window.galleryFreeRoam?.startDefault();
+     history.replaceState(history.state,'',location.pathname+location.search);
+diff --git a/public/viewing-room.html b/public/viewing-room.html
+index 48630e6..2f0c32e 100644
+--- a/public/viewing-room.html
++++ b/public/viewing-room.html
+@@ -3,10 +3,12 @@
+ <title>Viewing Room · Neither Side</title>
+ <script>if(location.hash==='#through-passage')document.documentElement.classList.add('from-passage');</script>
+ <link rel="stylesheet" href="room-roam.css">
++<script src="thresholds.js?v=walk1" defer></script>
+ <script src="room-roam.js" defer></script>
+ <style>
+ *{box-sizing:border-box}body{margin:0;background:#161310;color:#f4e9d9;font:14px/1.4 system-ui,sans-serif}
+-@media(prefers-reduced-motion:no-preference){html.from-passage body{animation:room-reveal .32s ease-out both}@keyframes room-reveal{from{opacity:0}to{opacity:1}}}
++@keyframes room-reveal{from{opacity:0}to{opacity:1}}
++@media(prefers-reduced-motion:no-preference){html.from-passage body{animation:room-reveal .32s ease-out both}}
+ html.from-passage{background:#170f12}
+ header{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px clamp(15px,5vw,62px);border-bottom:1px solid #6d554441;background:#161310}
+ .room-exit{display:inline-flex;align-items:center;min-height:44px;padding:5px 12px;border:1px solid #917455;border-radius:2px;text-decoration:none;color:#f4e9d9;background:#241a17;font-weight:600;white-space:nowrap}
+@@ -21,6 +23,21 @@ header{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-c
+ .piece{position:absolute;display:block;transform-style:preserve-3d}
+ .wall{left:-390px;top:-304px;width:780px;height:304px;transform:translateZ(-338px);background:radial-gradient(ellipse at 50% 47%,#5a403a,#3b2728 64%,#23191c);box-shadow:inset 0 -12px #100c0d}
+ .side{left:-370px;top:-304px;width:740px;height:304px;background:repeating-linear-gradient(90deg,#160e12,#261518 10px,#422328 16px,#2e191e 24px,#170f15 31px)}
++.return-wall{top:-304px;height:304px;width:319px;background:linear-gradient(#332323,#251819);transform:translateZ(369px) rotateY(180deg)}
++.return-wall.a{left:-390px}.return-wall.b{left:71px}
++.return-wall.head{left:-71px;width:142px;height:69px}
++.return-curtain{
++ left:-71px;top:-235px;width:142px;height:235px;transform:translateZ(371px) rotateY(180deg);
++ background:radial-gradient(ellipse at 50% 64%,#736353,#42342d 70%);
++ color:#f4e9d9;text-decoration:none;text-align:center;backface-visibility:hidden;
++}
++.return-curtain::before,.return-curtain::after{content:"";position:absolute;top:0;bottom:0;width:25px;pointer-events:none;
++ background:repeating-linear-gradient(90deg,#241518 0,#59323a 7px,#2a181e 14px)}
++.return-curtain::before{left:0}.return-curtain::after{right:0}
++.return-curtain span{position:absolute;top:-26px;left:0;right:0;padding:3px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:#211819}
++.return-curtain:focus-visible{outline:2px solid #ffe4b5}
++.stage.is-leaving{pointer-events:none}
++.stage.is-leaving::after{position:absolute;inset:0;z-index:5;content:"";background:#170f12;animation:room-reveal .35s ease-in reverse both}
+ .side::after{content:"";position:absolute;inset:0;background:linear-gradient(#140d1180,#110a1138 44%,#140c10a1);pointer-events:none}
+ .left{transform:translateX(-390px) rotateY(90deg)}.right{transform:translateX(390px) rotateY(-90deg)}
+ .floor,.ceiling{left:-390px;top:-370px;width:780px;height:740px;transform:rotateX(90deg)}
+@@ -61,6 +78,8 @@ h1{font:400 clamp(30px,5vw,52px)/1 Georgia,serif;letter-spacing:-.035em;margin:3
+ <div class="stage" aria-label="Three-dimensional viewing room">
+  <div class="space room-roam-viewport" id="space"><div class="world" id="world">
+   <div class="piece floor"></div><div class="piece ceiling"></div><div class="piece wall"></div><div class="piece side left"></div><div class="piece side right"></div>
++  <div class="piece return-wall a"></div><div class="piece return-wall b"></div><div class="piece return-wall head"></div>
++  <a class="piece return-curtain" id="room-exit-door" href="/index.html#viewing-room-return" aria-label="Walk back to the gallery"><span>Main gallery</span></a>
+   <div class="piece rug"></div><div class="piece lamp a"></div><div class="piece lamp b"></div>
+   <div class="piece projection">
+    <div class="screen-target" id="screen-target"><img id="film" src="viewing-footage/love-thy-self-observation.webp" alt="TK Ashwood working on LOVE THY SELF at an easel" draggable="false"></div>
+@@ -92,7 +111,7 @@ const playlist=[
+  {src:'viewing-footage/create-consume-materials-observation.webp',poster:'viewing-footage/create-consume-materials-still.webp',duration:6466,group:'create-consume',alt:'CREATE > CONSUME: a hand sorting studio materials'}
+ ];
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+-let f, seated=false, animation=0, pose={x:0,z:290,y:-151,yaw:0,pitch:0};
++let f, seated=false, leaving=false, animation=0, pose={x:0,z:290,y:-151,yaw:0,pitch:0};
+ function draw(){
+  world.style.transform=`translateZ(${f}px) rotateX(${pose.pitch}rad) rotateY(${pose.yaw}rad) translate3d(${-pose.x}px,${-pose.y}px,${-pose.z}px)`;
+ }
+@@ -178,15 +197,43 @@ play.addEventListener('click',()=>{
+ });
+ if(clipIndex!==0)showClip();else if(film.complete&&film.naturalWidth)planNext();
+ addEventListener('resize',resize);resize();
++function leaveThroughCurtain(){
++ if(leaving)return;
++ leaving=true;
++ cancelAnimationFrame(animation);
++ const destination=q('room-exit-door').href;
++ if(reduced.matches){location.assign(destination);return;}
++ stage.classList.add('is-leaving');
++ const from={...pose},start=performance.now();
++ const step=now=>{
++   const t=Math.min(1,(now-start)/350);
++   pose={...from,x:from.x*(1-t),z:from.z+(377-from.z)*t};
++   draw();
++   if(t<1)animation=requestAnimationFrame(step);
++   else location.assign(destination);
++ };
++ animation=requestAnimationFrame(step);
++}
++q('room-exit-door').addEventListener('click',event=>{
++ if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey||event.button!==0)return;
++ event.preventDefault();
++ leaveThroughCurtain();
++});
++addEventListener('pageshow',event=>{
++ if(!event.persisted||!leaving)return;
++ leaving=false;stage.classList.remove('is-leaving');pose={x:0,z:290,y:-151,yaw:0,pitch:0};draw();
++});
+ addEventListener('DOMContentLoaded',()=>installRoomRoam({
+- viewport:space,stick:q('view-stick'),enabled:()=>!stage.classList.contains('is-enlarged'),
++ viewport:space,stick:q('view-stick'),enabled:()=>!leaving&&!stage.classList.contains('is-enlarged'),
+  move(a,b,dt){
+   cancelAnimationFrame(animation);animation=0;
+   if(seated){seated=false;chair.textContent='Sit on the bench';bench.tabIndex=0;pose={...pose,y:-151,z:-53};}
+   const dx=(a*Math.cos(pose.yaw)-b*Math.sin(pose.yaw))*164*dt;
+   const dz=(a*Math.sin(pose.yaw)+b*Math.cos(pose.yaw))*164*dt;
+   const open=(x,z)=>Math.abs(x)<365&&z>-305&&z<365&&!(Math.abs(x)<151&&z>-39&&z<67);
+-  if(open(pose.x+dx,pose.z))pose.x+=dx;
++  const next={x:open(pose.x+dx,pose.z)?pose.x+dx:pose.x,z:pose.z+dz};
++  if(crossesGalleryThreshold(pose,next,galleryThresholds.viewingOut)){leaveThroughCurtain();return;}
++  pose.x=next.x;
+   if(open(pose.x,pose.z+dz))pose.z+=dz;
+   draw();
+  },
+diff --git a/public/works.js b/public/works.js
+index 05dfe78..1f8d2bb 100644
+--- a/public/works.js
++++ b/public/works.js
+@@ -1,6 +1,6 @@
+ 'use strict';
+ const works = [
+-  {room:'Neither Side', faces:[['the last free commodity','red'],['Letter to Father Time / Repentance','time']], medium:'One-of-one mixed media on paper'},
++  {room:'Neither Side', faces:[['the last free commodity','red'],['Letter to Father Time','time']], medium:'One-of-one mixed media on paper'},
+   {room:'Neither Side', faces:[['Two Flowers / Mirrored Forms','flowers'],['Possession','possession-signed']], film:'flowers-possession', medium:'Acrylic and modeling paste · Two faces of one original'},
+   {room:'Neither Side', faces:[['Don’t Care','dont'],['Faces and Places','faces']], medium:'Two faces of one mixed-media original on paper'},
+   {room:'Works on paper', faces:[['Human Condition','human'],['Nothing Is Good','nothing']], film:'human-nothing', medium:'Two faces of one original · mixed media and handwritten text on paper'},
+diff --git a/tests/art-zoom.test.mjs b/tests/art-zoom.test.mjs
+new file mode 100644
+index 0000000..996d640
+--- /dev/null
++++ b/tests/art-zoom.test.mjs
+@@ -0,0 +1,18 @@
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import {test} from 'node:test';
++const publicFile=f=>readFileSync(new URL('../public/'+f,import.meta.url),'utf8');
++test('artwork clicks open the close-up without starting a walk',()=>{
++ const gallery=publicFile('gallery.js');
++ const click=gallery.match(/face\.onclick = \(\) => \{([\s\S]*?)\n    \};/)?.[1];
++ assert.match(click,/stop = index;[\s\S]*?perspective = side;[\s\S]*?closeup\(\)/);
++ assert.doesNotMatch(click,/\bwalk\(/);
++ assert.match(gallery,/content\[0\] instanceof HTMLImageElement[\s\S]*?galleryArtworkZoom\(content\[0\]\)/);
++ assert.match(publicFile('art-zoom.js'),/scales=\[1,1\.5,2,3\]/);
++ assert.match(publicFile('art-zoom.css'),/overflow:auto/);
++});
++test('the reverse face is titled Letter to Father Time',()=>{
++ const works=publicFile('works.js');
++ assert.match(works,/\['Letter to Father Time','time'\]/);
++ assert.doesNotMatch(works,/Letter to Father Time \/ Repentance/);
++});
+diff --git a/tests/gallery-navigation.test.mjs b/tests/gallery-navigation.test.mjs
+index a230bac..e93b83d 100644
+--- a/tests/gallery-navigation.test.mjs
++++ b/tests/gallery-navigation.test.mjs
+@@ -104,7 +104,10 @@ test('the back-wall pair and side-wall pair hug their walls and use open crossin
+   const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+   assert.doesNotMatch(html,/id="browse-sketches"/);
+   assert.match(html,/<section id="held-sketch"/);
+-  assert.doesNotMatch(code.slice(code.indexOf('function inspectSketch('),code.indexOf('function settleCamera(')),/modal\.showModal|\bopen\(/);
++  const inspect=code.slice(code.indexOf('function inspectSketch('),code.indexOf('function settleCamera('));
++  assert.doesNotMatch(inspect,/modal\.showModal/);
++  assert.match(inspect,/button\('view close up', \(\) => \{[\s\S]*?open\(sketch\.faces\[face\]/);
++  assert.equal((inspect.match(/\bopen\(/g)||[]).length,1,'only the optional close-up button opens the lightbox');
+ });
+ 
+ test('first arrival is closer on phone and desktop without changing the return aisle', () => {
+diff --git a/tests/thresholds.test.mjs b/tests/thresholds.test.mjs
+new file mode 100644
+index 0000000..bae5d2b
+--- /dev/null
++++ b/tests/thresholds.test.mjs
+@@ -0,0 +1,27 @@
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import {runInNewContext} from 'node:vm';
++import {test} from 'node:test';
++const read=f=>readFileSync(new URL('../public/'+f,import.meta.url),'utf8');
++const context={window:{}};
++runInNewContext(read('thresholds.js'),context);
++const {galleryThresholds,crossesGalleryThreshold}=context.window;
++
++for(const [name,d] of Object.entries(galleryThresholds)){
++ test(name+' opens across the doorway, not elsewhere on the wall',()=>{
++   const side=d.axis==='x'?'z':'x';
++   const at=(depth,offset)=>({[d.axis]:d.plane+depth*d.direction,[side]:d.middle+offset});
++   assert.ok(crossesGalleryThreshold(at(-7,0),at(5,0),d));
++   assert.ok(crossesGalleryThreshold(at(-4,d.half+2),at(4,d.half-4),d));
++   assert.ok(crossesGalleryThreshold(at(5,d.half+1),at(7,d.half-2),d));
++   assert.ok(!crossesGalleryThreshold(at(-7,d.half+8),at(4,d.half+8),d));
++   assert.ok(!crossesGalleryThreshold(at(5,0),at(4,0),d));
++   assert.ok(!crossesGalleryThreshold(at(5,0),at(5,3),d));
++   assert.ok(!crossesGalleryThreshold(at(-8,0),at(-1,0),d));
++ });
++}
++test('In Progress has both movement transitions wired to the shared threshold checks',()=>{
++ const studio=read('studio.js');
++ assert.match(studio,/crossesGalleryThreshold\(from,to,galleryThresholds\.studioIn\)/);
++ assert.match(studio,/crossesGalleryThreshold\(pose,\{x,z:z\+dz\},galleryThresholds\.studioOut\)\)\{returnToExhibition\(true\)/);
++});
+diff --git a/tests/viewing-room.test.mjs b/tests/viewing-room.test.mjs
+index dd5d97d..72bfa04 100644
+--- a/tests/viewing-room.test.mjs
++++ b/tests/viewing-room.test.mjs
+@@ -5,7 +5,9 @@ const get=f=>readFileSync(new URL('../public/'+f,import.meta.url),'utf8');
+ test('public door and room connect inside the same site without pop-ups or embedded pages',()=>{
+  const door=get('viewing-door.js'), room=get('viewing-room.html');
+  assert.match(door,/portal\.href='\/viewing-room.html'/);
+- assert.match(get('free-roam.js'),/towardViewingRoom&&window\.galleryViewingDoor\?\.cross\(position\)/);
++ assert.match(get('free-roam.js'),/galleryViewingDoor\?\.cross\(prior,probe\)/);
++ assert.match(room,/id="room-exit-door"[^>]+href="\/index\.html#viewing-room-return"/);
++ assert.match(room,/crossesGalleryThreshold\(pose,next,galleryThresholds\.viewingOut\)/);
+  assert.match(room,/id="room-exit"[^>]+href="\/index\.html#viewing-room-return"/);
+  assert.match(door,/location\.hash==='#viewing-room-return'[\s\S]*?enterGallery\(false\)/);
+  assert.doesNotMatch(room, /<iframe|target="_blank"|viewing-room-study/);
