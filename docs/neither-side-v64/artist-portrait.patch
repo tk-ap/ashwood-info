@@ -1,0 +1,65 @@
+diff --git a/public/exhibition-walls.css b/public/exhibition-walls.css
+index 7196b52..387c823 100644
+--- a/public/exhibition-walls.css
++++ b/public/exhibition-walls.css
+@@ -25,3 +25,22 @@
+ #world .wall-checklist li{margin:0 0 2px}
+ #wall-canvases .wall-paper-art{top:-208.5px}
+ #wall-canvases .wall-paper-art img{height:68px;filter:none;box-shadow:1px 2px 3px #28221c65}
++
++/* Artist credit belongs to the placard, not to the collection of framed works. */
++.exhibition-wall-panel .artist-credit{
++  grid-column:1 / -1;display:flex;align-items:center;gap:10px;
++  padding-bottom:7px;border-bottom:1px solid #b9aa926e;
++}
++.exhibition-wall-panel .artist-credit img{
++  display:block;width:47px;height:57px;object-fit:cover;object-position:55% 36%;
++}
++.exhibition-wall-panel .artist-credit strong{
++  margin:0 0 3px;font:500 15px/1.1 Georgia,serif;letter-spacing:0;
++}
++.exhibition-wall-panel .artist-role{
++  display:block;font:650 8px system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase;
++}
++#modal-body img.artist-portrait-close{
++  display:block;max-width:min(100%,390px);width:100%;height:auto;max-height:285px;
++  object-fit:contain;margin:0 0 1rem;
++}
+diff --git a/public/exhibition-walls.js b/public/exhibition-walls.js
+index 328a5de..7548b98 100644
+--- a/public/exhibition-walls.js
++++ b/public/exhibition-walls.js
+@@ -12,7 +12,9 @@
+   $('statement-wall-copy').textContent=artistStatementCopy[0];
+   $('exhibition-wall-reading').addEventListener('click',()=>{
+     const heading=text=>{const el=document.createElement('h3');el.textContent=text;return el;};
+-    open('About TK Ashwood',paragraph(bio),heading('Artist statement'),...artistStatementCopy.map(paragraph),
++    const portrait=$('exhibition-wall-reading').querySelector('.artist-credit img').cloneNode();
++    portrait.className='artist-portrait-close';
++    open('About TK Ashwood',portrait,paragraph(bio),heading('Artist statement'),...artistStatementCopy.map(paragraph),
+       paragraph('This site counts button taps in aggregate. It doesn’t save your identity or the contents of any messages.'));
+   });
+   const checklist=$('exhibition-wall-checklist');
+diff --git a/public/index.html b/public/index.html
+index b9e02d2..28516de 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -15,8 +15,8 @@
+ <link rel="stylesheet" href="room-roam.css?v=1">
+ <script defer src="room-roam.js?v=1"></script>
+ <script defer src="studio.js?v=roam-all"></script>
+-<link rel="stylesheet" href="exhibition-walls.css?v=paper2">
+-<script defer src="exhibition-walls.js?v=paper2"></script>
++<link rel="stylesheet" href="exhibition-walls.css?v=portrait1">
++<script defer src="exhibition-walls.js?v=portrait1"></script>
+ <link rel="stylesheet" href="process-screen.css?v=1">
+ <script defer src="process-screen.js?v=1"></script>
+ <link rel="stylesheet" href="viewing-door.css">
+@@ -171,6 +171,7 @@
+     <div id="exhibition-wall-checklist" class="wall-checklist" aria-label="Exhibited works"></div>
+   </div>
+   <button class="exhibition-wall-panel" id="exhibition-wall-reading" type="button" aria-label="Read about TK Ashwood and the artist statement">
++    <span class="artist-credit"><img src="art/artist/tk-ashwood.jpg" alt="Portrait of TK Ashwood" width="1148" height="765" draggable="false"><span><strong>TK Ashwood</strong><span class="artist-role">Artist</span></span></span>
+     <span><strong>About TK Ashwood</strong><span id="about-wall-copy"></span></span>
+     <span><strong>Artist statement</strong><span id="statement-wall-copy"></span></span>
+   </button>
