@@ -1,0 +1,158 @@
+diff --git a/public/exhibition-walls.css b/public/exhibition-walls.css
+index 59c3e8c..9a1653e 100644
+--- a/public/exhibition-walls.css
++++ b/public/exhibition-walls.css
+@@ -1,8 +1,8 @@
+-#world .exhibition-wall-title{position:absolute;left:-350px;top:-270px;width:396px;
++#world .exhibition-wall-title{position:absolute;left:-350px;top:-289px;width:396px;
+   transform:translateZ(577px) rotateY(180deg);backface-visibility:hidden;
+   font-family:Georgia,serif;color:#24211d;text-align:left;pointer-events:none}
+-.exhibition-wall-title>strong{display:block;font-size:42px;line-height:1.02;font-weight:400;letter-spacing:-.045em}
+-.exhibition-wall-title>span{display:block;margin-top:11px;font:650 13px/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
++.exhibition-wall-title>strong{display:block;font-size:34px;line-height:1.02;font-weight:400;letter-spacing:-.045em}
++.exhibition-wall-title>span{display:block;margin-top:9px;font:650 11px/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+ #wall-canvases{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+ #wall-canvases .exhibition-wall-art{position:absolute;display:grid;justify-items:start;align-content:start;
+   left:var(--canvas-x);top:-235px;width:136px;transform:translateZ(-566px);backface-visibility:hidden;
+@@ -11,46 +11,46 @@
+   filter:drop-shadow(2px 3px 2px #271e174b)}
+ #wall-canvases .exhibition-wall-art:hover img,#wall-canvases .exhibition-wall-art:focus-visible img{outline:2px solid #f1e6d0}
+ 
+-#world .wall-checklist{display:grid;grid-template-columns:1fr 1fr;gap:16px;
+-  margin-top:15px;padding-top:9px;border-top:1px solid #484034;font:11.5px/1.23 system-ui,sans-serif}
+-#world .wall-checklist h3{margin:0 0 3px;color:#373027;font-size:10.5px;line-height:1.2;
++#world .wall-checklist{display:grid;grid-template-columns:1fr 1fr;gap:15px;
++  margin-top:12px;padding-top:8px;border-top:1px solid #484034;font:10.25px/1.22 system-ui,sans-serif}
++#world .wall-checklist h3{margin:0 0 3px;color:#373027;font-size:9.5px;line-height:1.2;
+   letter-spacing:.07em;text-transform:uppercase;font-weight:750}
+-#world .wall-checklist ul{margin:0 0 9px;padding:0;list-style:none}
+-#world .wall-checklist li{margin:0 0 2px}
++#world .wall-checklist ul{margin:0 0 6px;padding:0;list-style:none}
++#world .wall-checklist li{margin:0 0 1px;overflow-wrap:anywhere}
+ #wall-canvases .wall-paper-art{top:-208.5px}
+ #wall-canvases .wall-paper-art img{height:68px;filter:none;box-shadow:1px 2px 3px #28221c65}
+ 
+ 
+-/* Portrait and wall lettering on the east wall, clear of both the
+-   sketchbook tables and the listening nook. No placard surface. */
++/* Portrait and wall lettering on the west wall, just left of the
++   viewing-room passage. No placard surface. */
+ #world .artist-wall{
+-  position:absolute;left:-202px;top:-247px;width:404px;
+-  transform:translate3d(926px,0,65px) rotateY(-90deg);
+-  display:grid;grid-template-columns:142px 1fr;gap:23px;align-items:start;
++  position:absolute;left:-202px;top:-254px;width:404px;
++  transform:translate3d(-926px,0,199px) rotateY(90deg);
++  display:grid;grid-template-columns:148px minmax(0,1fr);gap:17px;align-items:start;
+   padding:0;border:0;background:none;color:#211f1a;backface-visibility:hidden;
+   text-align:left;pointer-events:none;
+ }
+ .artist-wall-credit img{
+-  display:block;width:100%;height:auto;aspect-ratio:1148 / 765;object-fit:contain;
++  display:block;width:125px;max-width:100%;height:auto;aspect-ratio:1148 / 765;object-fit:contain;
+   border:2px solid #302824;box-shadow:2px 3px 4px #221d183e;
+ }
+ .artist-wall-credit h2{
+-  margin:9px 0 4px;font:400 22px/1.04 Georgia,serif;letter-spacing:-.026em;
++  margin:8px 0 4px;font:400 18px/1.08 Georgia,serif;letter-spacing:-.026em;
+ }
+ .artist-wall-credit p{
+-  margin:0;font:500 10.5px/1.33 system-ui,sans-serif;
++  margin:0;font:500 10px/1.29 system-ui,sans-serif;
+ }
+ .artist-wall-statement{
+-  padding-left:17px;border-left:1px solid #30282158;
++  padding-left:13px;border-left:1px solid #30282158;min-width:0;overflow-wrap:anywhere;
+ }
+ .artist-wall-statement h3{
+-  margin:1px 0 11px;font:650 10px/1.2 system-ui,sans-serif;
++  margin:1px 0 9px;font:650 9.5px/1.2 system-ui,sans-serif;
+   letter-spacing:.13em;text-transform:uppercase;
+ }
+ .artist-wall-statement p{
+-  margin:0 0 8px;font:400 14px/1.29 Georgia,serif;
++  margin:0 0 8px;font:400 12px/1.3 Georgia,serif;
+ }
+-.artist-wall-statement p:first-child{font-size:16px;line-height:1.2}
++.artist-wall-statement p:first-child{font-size:13.5px;line-height:1.25}
+ .artist-wall-statement p:last-child{margin-bottom:0}
+ .gallery-privacy{margin:0 auto;padding:1rem clamp(1rem,5vw,5rem);color:var(--soft);font-size:.8rem;text-align:center}
+ 
+diff --git a/public/exhibition-walls.js b/public/exhibition-walls.js
+index 32ab7ec..2f97cf9 100644
+--- a/public/exhibition-walls.js
++++ b/public/exhibition-walls.js
+@@ -1,11 +1,13 @@
+ 'use strict';
+ {
+   const bio='TK Ashwood is a multidisciplinary artist whose practice spans visual art, poetry, music, and modeling. In Neither Side, paint, collage, and handwriting invite the viewer to change where they stand and see what changes with them.';
++  // Center the artwork run between the annex jamb and east corner. The
++  // visible edges are evenly spaced despite the different photo widths.
+   const canvases = [
+-    {title:'Love Is Not Poison',src:'art/canvas/love-is-not-poison.webp',x:-248,crop:'love-not-poison-edge'},
+-    {title:'PLEASE',src:'art/canvas/yellow-totem-face.webp',x:-25},
+-    {title:'unconventional love',src:'art/canvas/untitled-trust.webp',x:116,width:108},
+-    {title:'tallawah',src:'art/canvas/green-yellow-canvas.webp',x:540,width:172}
++    {title:'Love Is Not Poison',src:'art/canvas/love-is-not-poison.webp',x:-252,crop:'love-not-poison-edge'},
++    {title:'PLEASE',src:'art/canvas/yellow-totem-face.webp',x:-21},
++    {title:'unconventional love',src:'art/canvas/untitled-trust.webp',x:220,width:108},
++    {title:'tallawah',src:'art/canvas/green-yellow-canvas.webp',x:451,width:172}
+   ];
+   world.append($('exhibition-wall-content').content.cloneNode(true));
+   $('about-wall-copy').textContent=bio;
+@@ -23,15 +25,15 @@
+   }
+   const first=column(), second=column();
+   listGroup(first,'Suspended originals',works.map(sideLabel));
+-  listGroup(first,'Wall canvases',canvases.map(work=>work.title));
++  listGroup(first,'Sketchbook',sketches.map(sideLabel));
++  listGroup(second,'Wall canvases',canvases.map(work=>work.title));
+   const paperTitle='CONTAINED';
+-  listGroup(first,'Wall work on paper',[paperTitle]);
+-  listGroup(second,'Sketchbook',sketches.map(sideLabel));
++  listGroup(second,'Wall work on paper',[paperTitle]);
+   listGroup(second,'In Progress',[...$('studio-world').querySelectorAll('.exhibit')].map(work=>
+     [...work.querySelectorAll('img')].map(image=>image.alt).join(' / ')));
+   const backWallWorks=[
+     ...canvases,
+-    {title:paperTitle,src:'art/wall/green-red-portrait.webp',x:750,width:51,medium:'9 × 12 in · Mixed media on paper'}
++    {title:paperTitle,src:'art/wall/green-red-portrait.webp',x:751,width:51,medium:'9 × 12 in · Mixed media on paper'}
+   ];
+   for(const {title,src,x,width,medium,crop} of backWallWorks){
+     const image=new Image();
+diff --git a/public/index.html b/public/index.html
+index 2993ba1..2eb42ba 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -15,8 +15,8 @@
+ <link rel="stylesheet" href="room-roam.css?v=1">
+ <script defer src="room-roam.js?v=1"></script>
+ <script defer src="studio.js?v=roam-all"></script>
+-<link rel="stylesheet" href="exhibition-walls.css?v=canvas-footer1">
+-<script defer src="exhibition-walls.js?v=canvas-titles4"></script>
++<link rel="stylesheet" href="exhibition-walls.css?v=wall-lettering2">
++<script defer src="exhibition-walls.js?v=back-wall-spacing1"></script>
+ <link rel="stylesheet" href="viewing-door.css?v=curtain1">
+ <script defer src="viewing-door.js?v=curtain1"></script>
+ <header class="gallery-header">
+diff --git a/tests/deployment.test.mjs b/tests/deployment.test.mjs
+index 904a39e..eb39805 100644
+--- a/tests/deployment.test.mjs
++++ b/tests/deployment.test.mjs
+@@ -68,13 +68,13 @@ test('built Worker preserves gallery routes and aggregates taps in SQLite',async
+     assert.doesNotMatch(studio,/id="left-wall-studies"/);
+     assert.doesNotMatch(studio,/id="process-loop"|process-screen\.js|process-corner-content/);
+     const hanging = await (await worker.fetch(new Request(origin+'/exhibition-walls.js'),env)).text();
+-    assert.match(hanging,/green-yellow-canvas\.webp',x:540,width:172/);
++    assert.match(hanging,/green-yellow-canvas\.webp',x:451,width:172/);
+     assert.match(hanging,/title:'tallawah'/);
+     assert.match(hanging,/paperTitle='CONTAINED'/);
+     assert.match(hanging,/title:'unconventional love',src:'art\/canvas\/untitled-trust\.webp'/);
+     assert.match(hanging,/title:'PLEASE',src:'art\/canvas\/yellow-totem-face\.webp'/);
+-    assert.match(hanging,/title:'Love Is Not Poison',src:'art\/canvas\/love-is-not-poison\.webp',x:-248,crop:'love-not-poison-edge'/);
+-    assert.match(hanging,/\.\.\.canvases,\s*\{title:paperTitle,src:'art\/wall\/green-red-portrait\.webp',x:750,width:51/);
++    assert.match(hanging,/title:'Love Is Not Poison',src:'art\/canvas\/love-is-not-poison\.webp',x:-252,crop:'love-not-poison-edge'/);
++    assert.match(hanging,/\.\.\.canvases,\s*\{title:paperTitle,src:'art\/wall\/green-red-portrait\.webp',x:751,width:51/);
+     assert.match(hanging,/\$\('wall-canvases'\)\.append\(mount\)/);
+     const paper=await worker.fetch(new Request(origin+'/art/wall/green-red-portrait.webp'),env);
+     assert.equal(paper.status,200);
