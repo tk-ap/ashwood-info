@@ -1,14 +1,22 @@
 {
-  "generated_at": "2026-12-07T22:36:23.388Z",
+  "generated_at": "2026-12-15T06:17:30.133Z",
   "source": "apify",
   "instagram": {
     "account": "picturesoftk",
-    "total_posts": 91,
-    "latest_post_at": "2026-12-06T18:34:40.000Z",
+    "total_posts": 92,
+    "latest_post_at": "2026-12-09T16:59:44.000Z",
     "posts_30d": 3,
-    "avg_likes": 167,
+    "avg_likes": 166,
     "avg_comments": 7,
     "recent_posts": [
+      {
+        "at": "2026-12-09T16:59:44.000Z",
+        "caption": "",
+        "likes": null,
+        "comments": 1,
+        "type": "Sidecar",
+        "url": "https://www.instagram.com/p/DgvEIirmest/"
+      },
       {
         "at": "2026-12-06T18:34:40.000Z",
         "caption": "dear god, make self expression my profession 🙏🏽",
@@ -19,55 +27,47 @@
       },
       {
         "at": "2026-12-06T04:31:38.000Z",
-        "caption": "guess I had a lil sumn to say #blackartist #blackpoets #nonbinaryartist #fyp #exp",
+        "caption": "guess I had a lil sumn to say",
         "likes": null,
-        "comments": 1,
+        "comments": 2,
         "type": "Sidecar",
         "url": "https://www.instagram.com/p/DgmAIrpmzVa/"
-      },
-      {
-        "at": "2026-11-12T23:50:30.000Z",
-        "caption": "might fafo just who I’m meant to be 😅🤞🏾",
-        "likes": null,
-        "comments": 6,
-        "type": "Sidecar",
-        "url": "https://www.instagram.com/p/DfqRrexGd86/"
       }
     ]
   },
   "tiktok": {
     "account": "tiktokoftk",
-    "followers": 106,
-    "following": 95,
+    "followers": 118,
+    "following": 101,
     "verified": false,
-    "total_videos": 99,
-    "latest_video_at": "2026-12-07T16:55:39.000Z",
-    "videos_30d": 41,
-    "avg_plays": 239,
-    "avg_likes": 16,
+    "total_videos": 100,
+    "latest_video_at": "2026-12-14T14:46:03.000Z",
+    "videos_30d": 48,
+    "avg_plays": 237,
+    "avg_likes": 17,
     "avg_comments": 1,
     "recent_videos": [
       {
-        "at": "2026-12-07T16:55:39.000Z",
-        "caption": "Replying to @syd hanging from the ceiling might be the best answer yet 🤔🤔 #blackartistsoftiktok #blackart #poetrylover #poet #arttok ",
-        "plays": 179,
-        "likes": 5,
+        "at": "2026-12-14T14:46:03.000Z",
+        "caption": "did this in like 45 mins max on the first free beat I found on yt. I think I wanna lift the original tempo though 😅 #unreleased #wlw #black",
+        "plays": 216,
+        "likes": 15,
         "comments": 0,
-        "shares": 0
+        "shares": 4
       },
       {
-        "at": "2026-12-07T16:53:11.000Z",
-        "caption": "bAndLab demoS. \nthink autoTune n (free) YouTube beats\nHigh Level heart/Dome exploration.\n10 minutes tops. \ndemoDanceR on #SoundCloud \nhttps:",
-        "plays": 97,
-        "likes": 0,
-        "comments": 0,
-        "shares": 0
+        "at": "2026-12-14T06:47:22.000Z",
+        "caption": "fresh roses recovered from street side abandonment w the inner shell of a little fresh coconut I ate a few months back. #art #wlw #artistsof",
+        "plays": 330,
+        "likes": 29,
+        "comments": 2,
+        "shares": 1
       },
       {
-        "at": "2026-12-07T16:50:28.000Z",
-        "caption": "bAndLab demoS. \nthink autoTune n (free) YouTube beats\nHigh Level heart/Dome exploration.\n10 minutes tops. \ndemoDanceR on #SoundCloud \nhttps:",
-        "plays": 63,
-        "likes": 0,
+        "at": "2026-12-13T20:34:13.000Z",
+        "caption": "don’t ask me what I do, I’m in all the lanes lmao #wlw #blacktiktok #unreleased #artistsoftiktok ",
+        "plays": 275,
+        "likes": 27,
         "comments": 0,
         "shares": 0
       }
