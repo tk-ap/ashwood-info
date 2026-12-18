@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readFileSync, existsSync } from 'node:fs';
+import handler from '../api/_neither-side-interaction.mjs';
+
+test('the existing Work cards lead into the hosted exhibit', () => {
+  const source = readFileSync(new URL('../work/index.html', import.meta.url), 'utf8');
+  assert.match(source, /class="practice practice--physical" href="\/neither-side\/"/);
+  assert.match(source, /href="\/neither-side\/digital-exhibition-design.html"/);
+  assert.ok(!source.includes('ashwood-neither-side.hire-tkashwood.chatgpt.site'));
+});
+
+test('exhibit pages keep local assets and navigation inside their own route', () => {
+  for (const page of ['index.html', 'machine.html', 'viewing-room.html', 'digital-exhibition-design.html']) {
+    const source = readFileSync(new URL(`../neither-side/${page}`, import.meta.url), 'utf8');
+    for (const match of source.matchAll(/(?:src|href)="([^"#]+)"/g)) {
+      const target = new URL(match[1], `https://example.test/neither-side/${page}`);
+      if (target.origin !== 'https://example.test') continue;
+      assert.ok(target.pathname.startsWith('/neither-side/'), target.href);
+      assert.ok(existsSync(new URL(`..${target.pathname}`, import.meta.url)), target.href);
+    }
+  }
+});
+
+test('tap relay sends only the allowlisted tuple and respects privacy controls', async context => {
+  const requests = [];
+  context.mock.method(globalThis, 'fetch', async (...args) => {
+    requests.push(args);
+    return new Response(null, { status: 204 });
+  });
+  const invoke = async (body, headers = {}, method = 'POST') => {
+    const response = { setHeader() {}, end() {} };
+    await handler({ method, body, headers: { host: 'preview.vercel.app', origin: 'https://preview.vercel.app', 'content-type': 'application/json', ...headers } }, response);
+    return response.statusCode;
+  };
+  assert.equal(await invoke(['gallery', 'enter', '-'], { cookie: 'private', authorization: 'private' }), 204);
+  assert.equal(requests.length, 1);
+  assert.deepEqual(requests[0][1].headers, { 'Content-Type': 'application/json', Origin: 'https://ashwood-neither-side.hire-tkashwood.chatgpt.site' });
+  assert.equal(requests[0][1].body, '["gallery","enter","-"]');
+  assert.equal(await invoke(['gallery', 'enter', '-'], { 'sec-gpc': '1' }), 204);
+  assert.equal(await invoke(['gallery', 'enter', '-'], { dnt: '1' }), 204);
+  assert.equal(await invoke(['gallery', 'enter', '-'], { origin: 'https://other.test' }), 403);
+  assert.equal(await invoke(['gallery', 'enter', '-', 'personal data']), 400);
+  assert.equal(await invoke(['gallery', 'unknown', '-']), 400);
+  assert.equal(await invoke('x'.repeat(129)), 413);
+  assert.equal(await invoke([], {}, 'GET'), 405);
+  assert.equal(requests.length, 1);
+});
