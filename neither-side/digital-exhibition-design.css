@@ -1,0 +1,33 @@
+:root{color-scheme:dark;background:#181512;color:#f0e7da;font:100%/1.58 system-ui,sans-serif;--muted:#ccc0b1;--line:#52473e;--accent:#eeb8a1}
+*{box-sizing:border-box}
+body{margin:0}
+.shell{width:min(100% - 2.5rem,64rem);margin-inline:auto}
+a{color:inherit;text-underline-offset:.24em}
+a:hover{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:.3rem}
+.top,.bottom{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1.5rem;flex-wrap:wrap;padding:1.1rem 0;font-size:.9rem}
+.top{border-bottom:1px solid var(--line)}
+.top>a:first-child{font-weight:750;letter-spacing:.14em;text-decoration:none}
+.top span,.eyebrow{color:var(--accent)}
+.intro{padding:clamp(2.4rem,5vw,3.9rem) 0 clamp(2rem,6vw,3.5rem)}
+.eyebrow{margin:0 0 .7rem;font-size:.875rem;font-weight:650;letter-spacing:.12em;text-transform:uppercase}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.04;letter-spacing:-.035em;margin:0}
+h1{font-size:clamp(2.6rem,6vw,4.85rem);max-width:19ch}
+h2{font-size:clamp(2rem,4.5vw,3.15rem)}
+p{margin:1rem 0 0;max-width:62ch}
+.lead{font-size:clamp(1.07rem,2.2vw,1.3rem);max-width:55ch}
+.audience,.example-copy>p:not(.eyebrow),dd,.invite{color:var(--muted)}
+strong{color:#f0e7da}
+.example{display:grid;grid-template-columns:1fr .9fr;align-items:center;gap:clamp(1rem,5vw,4.3rem);border-block:1px solid var(--line);padding:2rem 0}
+figure{margin:0;min-width:0}
+.faces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;align-items:center;max-width:20rem}
+.faces img{display:block;width:100%;height:clamp(8rem,23vw,13rem);object-fit:contain}
+figcaption{font-size:.875rem;margin-top:.55rem;color:var(--muted);max-width:38ch}
+.offer{padding:clamp(2rem,6vw,4rem) 0}
+dl{margin:1.35rem 0}
+dl>div{display:grid;grid-template-columns:minmax(10rem,.65fr) 2fr;gap:1.1rem;max-width:48rem;border-bottom:1px solid var(--line);padding:.8rem 0}
+dt{font-weight:700}
+dd{margin:0}
+.contact{display:inline-block;margin-top:1rem;font-weight:650;color:var(--accent)}
+.bottom{border-top:1px solid var(--line);color:var(--muted)}
+@media(max-width:38rem){.example,dl>div{grid-template-columns:1fr;gap:.5rem}.example{gap:1.5rem}.top{padding-block:.8rem}}

@@ -1,4 +1,5 @@
 import { getSql, json, normalizeEmail, sendAgentMail, validEmail } from "./_dispatch.mjs";
+import neitherSideInteraction from './_neither-side-interaction.mjs';
 
 function parseBody(req) {
   if (req.body && typeof req.body === "object") return req.body;
@@ -21,6 +22,7 @@ function redirect(res, state) {
 }
 
 export default async function handler(req, res) {
+  if (req.query?.view === 'neither-side-interaction') return neitherSideInteraction(req, res);
   if (req.method !== "POST") return json(res, 405, { ok: false, error: "Method not allowed" });
 
   const browserForm = isBrowserForm(req);

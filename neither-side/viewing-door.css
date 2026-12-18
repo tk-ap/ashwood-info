@@ -1,0 +1,33 @@
+/* A recessed passage in front of the west wall, with the same fabric as
+   the screening room. No screen or preview is visible from the gallery. */
+#world .viewing-room-door {
+  position:absolute;left:-94px;top:-239px;width:188px;height:239px;
+  z-index:1;transform:translate3d(-855px,0,-180px) rotateY(90deg);
+  transform-style:preserve-3d;display:block;box-sizing:border-box;
+  color:#e9d4bc;text-decoration:none;backface-visibility:hidden;touch-action:manipulation;
+}
+#world .viewing-room-door i{display:block;position:absolute;pointer-events:none}
+#world .passage-depth{inset:-1px -26px 0;transform:translateZ(-69px);background:linear-gradient(#20161a 0 56%,#3f2a26 80%,#5b3c2a)}
+#world .passage-return{top:0;width:70px;height:239px;background:linear-gradient(90deg,#392328,#20161a 80%)}
+#world .passage-return.left{left:0;transform-origin:left;transform:rotateY(90deg)}
+#world .passage-return.right{right:0;transform-origin:right;transform:rotateY(-90deg);background:linear-gradient(270deg,#392328,#20161a 80%)}
+#world .passage-floor{bottom:0;width:100%;height:70px;transform-origin:center bottom;transform:translateY(-1px) rotateX(90deg);
+  background:radial-gradient(ellipse at 50% 10%,#815f44 0,#3f2a22 75%)}
+#world .passage-lintel{top:0;width:100%;height:70px;transform-origin:center top;transform:rotateX(-90deg);background:#25191b}
+#world .passage-curtain{
+  top:0;bottom:1px;width:36px;transform:translateZ(3px);
+  background:linear-gradient(0deg,#170f12aa,transparent 42%,#160e1280),
+    repeating-linear-gradient(90deg,#211116 0,#512d35 6px,#603640 8px,#2f191f 14px);
+  box-shadow:0 2px 5px #1910119e;border-radius:0 0 4px 4px;
+}
+#world .passage-curtain.left{left:-4px;clip-path:polygon(0 0,100% 0,72% 52%,88% 100%,0 100%)}
+#world .passage-curtain.right{right:-4px;clip-path:polygon(0 0,100% 0,100% 100%,12% 100%,28% 52%)}
+#world .viewing-room-door span{
+  display:block;position:absolute;bottom:100%;width:100%;padding:7px 3px;
+  background:#2c2220;border-bottom:2px solid #745749;text-align:center;
+  font:500 13px/1.2 system-ui,sans-serif;letter-spacing:.11em;text-transform:uppercase;
+  color:#f2deca;pointer-events:none;
+}
+#world .viewing-room-door:hover span,#world .viewing-room-door:focus-visible span{color:#fff7e8}
+#world .viewing-room-door:focus-visible{outline:2px solid #e8c491;outline-offset:4px}
+.passage-shade{position:fixed;inset:0;z-index:999;pointer-events:none;background:#170f12;opacity:0}

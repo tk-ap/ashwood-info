@@ -1,0 +1,16 @@
+.art-zoom{margin:1rem 0 0}
+.art-zoom-frame{
+  width:100%;height:min(56dvh,520px);overflow:auto;overscroll-behavior:contain;
+  background:#110d0b;touch-action:pan-x pan-y pinch-zoom;
+}
+.art-zoom-surface{width:max(100%,var(--art-width,0px));height:max(100%,var(--art-height,0px));display:grid;place-items:center}
+#modal-body .art-zoom img{
+  width:var(--art-width,auto);height:var(--art-height,auto);max-width:none;max-height:none;
+  margin:0;user-select:none;object-fit:contain;
+}
+.art-zoom[data-zoomed] .art-zoom-frame{cursor:grab}
+.art-zoom[data-panning] .art-zoom-frame{cursor:grabbing}
+.art-zoom-controls{display:flex;align-items:center;justify-content:center;gap:.55rem;padding:.45rem 0}
+.art-zoom-controls output{min-width:3.3rem;text-align:center;font:600 .875rem/1.2 system-ui,sans-serif}
+.art-zoom-controls button{min-width:44px;min-height:44px;padding:.375rem .6rem}
+.art-zoom-controls button:disabled{opacity:.45;cursor:default}
