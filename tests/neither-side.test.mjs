@@ -65,7 +65,7 @@ test('artwork inquiries and offers explain the gallery-first collection and link
   assert.match(source, /Thank you for asking and for your interest in purchasing my art\./);
   assert.match(source, /core collection is being held for its first in-person gallery showcase/);
   assert.match(source, /private list for collectors who want first refusal/);
-  assert.match(source, /Prints are available now/);
+  assert.match(source, /Print availability varies by artwork/);
   assert.match(source, /digital gallery is always open/);
   assert.match(source, /Join the private collector list/);
   assert.match(source, /collector-interest/);

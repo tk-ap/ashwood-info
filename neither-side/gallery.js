@@ -208,7 +208,7 @@ function showInquiry(mode) {
   response.append(
     paragraph('Thank you for asking and for your interest in purchasing my art.'),
     paragraph('The core collection is being held for its first in-person gallery showcase, so originals aren’t available for purchase just yet. I keep a private list for collectors who want first refusal after the exhibition — I’d be happy to add you.'),
-    paragraph('Prints are available now, and the digital gallery is always open if you’d like to spend time with the work.')
+    paragraph('Print availability varies by artwork, so not every piece has a print option. If a print is available, I can provide an individual quote with shipping and applicable tax included. The previously shared $60 price was for local pickup only. The digital gallery is always open if you’d like to spend time with the work.')
   );
 
   const status = paragraph('');
