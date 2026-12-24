@@ -252,3 +252,32 @@ body:has(.stage.is-listening) .caption{display:none}
 }
 @media(prefers-reduced-motion:reduce){.stage .listening-console{animation:none}}
 .stage.is-listening .listening-console{cursor:auto;user-select:text;touch-action:pan-y}
+
+
+/* Private collector access: a quiet, accessible invitation after the exhibition. */
+.collector-interest{
+  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);
+  gap:clamp(1.5rem,5vw,5rem);align-items:start;
+  padding:clamp(2rem,6vw,5rem) clamp(1rem,7vw,7rem);
+  border-top:1px solid var(--edge);background:linear-gradient(115deg,#211811,#15100d 72%);
+}
+.collector-interest__copy{max-width:42rem}
+.collector-interest__kicker{margin:0 0 .65rem;color:var(--accent);font-size:.72rem;letter-spacing:.16em}
+.collector-interest h2{font-size:clamp(1.7rem,3.5vw,2.7rem);margin:0 0 .8rem}
+.collector-interest__copy>p:not(.collector-interest__kicker){color:var(--soft);max-width:38rem}
+.collector-interest__note{font-size:.82rem;border-left:1px solid var(--edge);padding-left:.8rem}
+.collector-interest__form{display:grid;gap:.45rem;max-width:34rem}
+.collector-interest__form>label:not(.collector-interest__consent){font-size:.82rem;color:var(--soft);margin-top:.3rem}
+.collector-interest__form input[type="text"],.collector-interest__form input[type="email"]{
+  width:100%;min-height:46px;padding:.65rem .75rem;border:1px solid var(--edge);
+  border-radius:2px;background:#100d0b;color:var(--ink);font:inherit;
+}
+.collector-interest__consent{display:flex;align-items:flex-start;gap:.65rem;margin:.65rem 0;color:var(--soft);font-size:.82rem}
+.collector-interest__consent input{width:18px;height:18px;flex:0 0 auto;accent-color:var(--accent);margin:.12rem 0 0}
+.collector-interest__form button{justify-self:start;margin-top:.25rem;background:#edab92;color:#231510;border-color:#edab92}
+.collector-interest__form button:disabled{opacity:.6;cursor:wait}
+.collector-interest__status{min-height:1.5em;margin:.35rem 0 0;color:var(--soft);font-size:.85rem}
+.collector-interest__status[data-state="success"]{color:#c6d9b6}
+.collector-interest__status[data-state="error"]{color:#f0a78d}
+.collector-interest__honeypot{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@media(max-width:680px){.collector-interest{grid-template-columns:1fr;gap:1rem;padding:2rem 1rem}.collector-interest__form{max-width:none}}

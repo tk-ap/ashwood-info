@@ -46,3 +46,15 @@ test('tap relay sends only the allowlisted tuple and respects privacy controls',
   assert.equal(await invoke([], {}, 'GET'), 405);
   assert.equal(requests.length, 1);
 });
+
+
+test('Neither Side includes an explicit collector first-refusal signup', () => {
+  const source = readFileSync(new URL('../neither-side/index.html', import.meta.url), 'utf8');
+  assert.match(source, /id="collector-interest"/);
+  assert.match(source, /First refusal, before public release\./);
+  assert.match(source, /action="\/api\/neither-side-collectors"/);
+  assert.match(source, /name="consent"/);
+  assert.match(source, /name="email"/);
+  assert.ok(existsSync(new URL('../neither-side/collector-interest.js', import.meta.url)));
+  assert.ok(existsSync(new URL('../api/neither-side-collectors.mjs', import.meta.url)));
+});

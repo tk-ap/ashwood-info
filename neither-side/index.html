@@ -22,6 +22,7 @@
 <script defer src="exhibition-walls.js?v=back-wall-spacing1"></script>
 <link rel="stylesheet" href="viewing-door.css?v=curtain1">
 <script defer src="viewing-door.js?v=walk1"></script>
+<script defer src="collector-interest.js?v=first-refusal1"></script>
 <header class="gallery-header">
 <a class="wordmark" href="./">ASHWOOD<span> / GALLERY</span></a>
 <button id="soundtrack-quick-pause" type="button" hidden>pause music</button>
@@ -155,6 +156,30 @@
     <button id="studio-detail" type="button">View close up</button>
   </div>
 </main>
+<section class="collector-interest" id="collector-interest" aria-labelledby="collector-interest-title">
+  <div class="collector-interest__copy">
+    <p class="collector-interest__kicker">NEITHER SIDE / COLLECTOR ACCESS</p>
+    <h2 id="collector-interest-title">First refusal, before public release.</h2>
+    <p>Join the private collector list for advance notice when an original or edition becomes available, with the opportunity to consider it before a public release.</p>
+    <p class="collector-interest__note">Your email is used only for Neither Side collector notices. Joining does not reserve a work or guarantee availability; each notice will include its own response window.</p>
+  </div>
+  <form id="collector-interest-form" class="collector-interest__form" action="/api/neither-side-collectors" method="post">
+    <label for="collector-name">name</label>
+    <input id="collector-name" name="name" type="text" autocomplete="name" maxlength="160" required>
+    <label for="collector-email">email address</label>
+    <input id="collector-email" name="email" type="email" autocomplete="email" maxlength="320" required>
+    <label class="collector-interest__consent">
+      <input name="consent" type="checkbox" value="true" required>
+      <span>Yes, email me about first-refusal opportunities for Neither Side artworks.</span>
+    </label>
+    <div class="collector-interest__honeypot" aria-hidden="true">
+      <label for="collector-website">leave this field empty</label>
+      <input id="collector-website" name="website" type="text" tabindex="-1" autocomplete="off">
+    </div>
+    <button type="submit">join the collector list</button>
+    <p id="collector-interest-status" class="collector-interest__status" role="status" aria-live="polite"></p>
+  </form>
+</section>
 <footer class="gallery-privacy">This site counts button taps in aggregate. It doesn’t save your identity or the contents of any messages.</footer>
 <template id="exhibition-wall-content">
   <div class="exhibition-wall-title" role="group" aria-label="Neither Side by TK Ashwood">
