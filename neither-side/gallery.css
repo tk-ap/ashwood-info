@@ -281,3 +281,10 @@ body:has(.stage.is-listening) .caption{display:none}
 .collector-interest__status[data-state="error"]{color:#f0a78d}
 .collector-interest__honeypot{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 @media(max-width:680px){.collector-interest{grid-template-columns:1fr;gap:1rem;padding:2rem 1rem}.collector-interest__form{max-width:none}}
+
+
+.collector-response{max-width:46rem}
+.collector-response p{color:var(--soft);line-height:1.65;margin:.8rem 0}
+#modal-body .inquiry-actions{margin-top:1.15rem;align-items:center}
+#modal-body .collector-cta{background:#edab92;color:#231510;border-color:#edab92}
+#modal-body .collector-cta:hover{background:#ffc6ac;color:#231510}

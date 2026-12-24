@@ -203,28 +203,37 @@ $('like').onclick = () => {
 };
 function showInquiry(mode) {
   const name = sideLabel(works[stop]);
-  const offer = mode === 'offer';
-  const message = offer
-    ? 'Hi TK, I’d like to make an offer of $___ for ' + name + ' from the ASHWOOD gallery.'
-    : 'Hi TK, I’m interested in ' + name + ' from the ASHWOOD gallery. Could you tell me more about availability or print options?';
-  const field = document.createElement('p');
-  field.textContent = message;
+  const response = document.createElement('div');
+  response.className = 'collector-response';
+  response.append(
+    paragraph('Thank you for asking and for your interest in purchasing my art.'),
+    paragraph('The core collection is being held for its first in-person gallery showcase, so originals aren’t available for purchase just yet. I keep a private list for collectors who want first refusal after the exhibition — I’d be happy to add you.'),
+    paragraph('Prints are available now, and the digital gallery is always open if you’d like to spend time with the work.')
+  );
+
   const status = paragraph('');
   status.setAttribute('role','status');
   const actions = document.createElement('div');
   actions.className = 'inquiry-actions';
+
+  const collector = button('Join the private collector list', () => {
+    if (modal.open) modal.close();
+    const section = $('collector-interest');
+    section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.setTimeout(() => $('collector-name')?.focus({ preventScroll: true }), 350);
+  }, 'collector_interest');
+  collector.classList.add('collector-cta');
+
   const link = document.createElement('a');
-  link.className='dm';
-  link.dataset.metric='instagram';
-  link.href='https://ig.me/m/wai.iny';
-  link.target='_blank';
-  link.rel='noopener';
-  link.textContent='open instagram dm';
-  actions.append(button('Copy message', async () => {
-    try { await navigator.clipboard.writeText(message); status.textContent='Message copied.'; }
-    catch { status.textContent='Select the message above to copy it.'; }
-  }, 'copy_inquiry'),link);
-  open(offer ? 'Make an offer' : 'Ask about this piece',paragraph('Send a private message to TK on Instagram.'),field,actions,status);
+  link.className = 'dm';
+  link.dataset.metric = 'instagram';
+  link.href = 'https://ig.me/m/wai.iny';
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = 'message TK on Instagram';
+
+  actions.append(collector, link);
+  open('Thank you for your interest', response, paragraph('You were viewing: ' + name), actions, status);
 }
 $('inquire').onclick = () => showInquiry('inquiry');
 $('offer').onclick = () => showInquiry('offer');
