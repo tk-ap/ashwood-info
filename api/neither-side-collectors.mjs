@@ -64,7 +64,7 @@ export default async function handler(req, res) {
             '',
             'TK Ashwood',
             'ASHWOOD',
-          ].join('\\n'),
+          ].join('\n'),
         });
       } catch (emailError) {
         console.error('Neither Side collector confirmation email failed', emailError);
