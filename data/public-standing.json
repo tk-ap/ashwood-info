@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T18:42:35.538Z",
+  "generated_at": "2026-12-28T19:52:08.335Z",
   "source": "apify",
   "instagram": {
     "account": "picturesoftk",
@@ -37,39 +37,39 @@
   },
   "tiktok": {
     "account": "tiktokoftk",
-    "followers": 131,
-    "following": 113,
+    "followers": 134,
+    "following": 117,
     "verified": false,
     "total_videos": 100,
-    "latest_video_at": "2026-12-21T01:46:18.000Z",
+    "latest_video_at": "2026-12-28T18:10:00.000Z",
     "videos_30d": 62,
-    "avg_plays": 246,
-    "avg_likes": 19,
+    "avg_plays": 267,
+    "avg_likes": 22,
     "avg_comments": 1,
     "recent_videos": [
       {
-        "at": "2026-12-21T01:46:18.000Z",
-        "caption": "",
-        "plays": 151,
-        "likes": 10,
-        "comments": 2,
+        "at": "2026-12-28T18:10:00.000Z",
+        "caption": "TikTok picked the sound #creatorsearchinsights #takeapictureandallowtiktoktoaddasound #draftdump #wlwtiktok ",
+        "plays": 109,
+        "likes": 4,
+        "comments": 0,
         "shares": 0
       },
       {
-        "at": "2026-12-20T23:26:46.000Z",
-        "caption": "Replying to @imd.tati agree wholeheartedly, Venice is always a dream 😭 #beach #kite #queer #wlwtiktok ",
-        "plays": 298,
-        "likes": 35,
-        "comments": 1,
+        "at": "2026-12-28T17:44:50.000Z",
+        "caption": "grateful type shi #draft #wlw #friends ",
+        "plays": 242,
+        "likes": 17,
+        "comments": 0,
         "shares": 0
       },
       {
-        "at": "2026-12-20T21:41:45.000Z",
-        "caption": "wrote/recorded ts after the beach last night #wlw #unreleased ",
-        "plays": 296,
-        "likes": 28,
-        "comments": 3,
-        "shares": 1
+        "at": "2026-12-27T19:16:18.000Z",
+        "caption": "came up w this hook while I was walkin downtown on Christmas Day. finally sat to double back this morning, n mixed in a lil of my culture fo",
+        "plays": 263,
+        "likes": 30,
+        "comments": 4,
+        "shares": 0
       }
     ]
   }
